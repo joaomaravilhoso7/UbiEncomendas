@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="center-box card">
+      <div style="text-align: center; margin-bottom: 18px;">
+        <div class="brand" style="font-size: 32px;">UbiEncomendas</div>
+        <p class="small" style="margin-top: 8px;">
+          Acesso ao sistema de gestão de encomendas
+        </p>
+      </div>
+
+      <h1 style="font-size: 36px; text-align: center;">Login</h1>
+      <p class="small" style="margin-bottom: 18px; text-align: center;">
+        Introduz as tuas credenciais para aceder ao sistema.
+      </p>
+
+      <form onsubmit="fazerLogin(event)">
+        <input type="text" id="nome" placeholder="Nome de utilizador" required>
+        <input type="password" id="password" placeholder="Password" required>
+
+        <div class="actions">
+          <button type="submit" style="width: 100%;">Entrar</button>
+        </div>
+      </form>
+
+      <div id="mensagem"></div>
+
+      <div class="card" style="margin-top: 18px; padding: 18px;">
+        <h3 style="margin-bottom: 10px;">Contas de teste</h3>
+        <p class="small">
+          <strong>Administrador:</strong> admin / 1234
+        </p>
+        <p class="small">
+          <strong>Aluno:</strong> antonieta / 1234
+        </p>
+        <p class="small">
+          <strong>Estafeta:</strong> estafeta1 / 1234
+        </p>
+      </div>
+
+      <div class="actions" style="justify-content: center; margin-top: 10px;">
+        <a href="index.html" class="btn btn-secondary">Voltar à página inicial</a>
+      </div>
+
+      <div class="footer-note">
+        Sistema UbiEncomendas
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function fazerLogin(event) {
+      event.preventDefault();
+
+      const nome = document.getElementById('nome').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      const resposta = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, password })
+      });
+
+      const dados = await resposta.json();
+      const mensagem = document.getElementById('mensagem');
+
+      if (!resposta.ok) {
+        mensagem.className = 'error-box';
+        mensagem.textContent = 'Erro: ' + (dados.erro || 'Não foi possível iniciar sessão.');
+        return;
+      }
+
+      localStorage.setItem('utilizador', JSON.stringify(dados.utilizador));
+
+      if (dados.utilizador.tipo === 'admin') {
+        window.location.href = 'admin.html';
+      } else if (dados.utilizador.tipo === 'aluno') {
+        window.location.href = 'aluno.html';
+      } else if (dados.utilizador.tipo === 'estafeta') {
+        window.location.href = 'estafeta.html';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Administrador</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">UbiEncomendas</div>
+        <div class="sidebar-subtitle">Área do Administrador</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#registar">Registar Encomenda</a>
+        <a href="#filtros">Filtros e Pesquisa</a>
+        <a href="#historico">Histórico</a>
+        <button onclick="exportarPDF()">Exportar PDF</button>
+        <button onclick="logout()">Sair</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        Sistema de gestão de encomendas
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div>
+          <div class="brand">UbiEncomendas</div>
+          <p id="boasVindas" class="welcome"></p>
+        </div>
+      </div>
+
+      <h1>Painel do Administrador</h1>
+
+      <div class="badge-row">
+        <span class="badge">Registo de encomendas</span>
+        <span class="badge">Pesquisa e filtros</span>
+        <span class="badge">PDF</span>
+        <span class="badge">Dashboard com gráficos</span>
+      </div>
+
+      <section id="dashboard" class="anchor-offset">
+        <div class="grid-5">
+          <div class="stat-box">
+            <h3>Total</h3>
+            <p id="totalEncomendas">0</p>
+          </div>
+          <div class="stat-box">
+            <h3>Registadas</h3>
+            <p id="totalRegistadas">0</p>
+          </div>
+          <div class="stat-box">
+            <h3>Disponíveis</h3>
+            <p id="totalDisponiveis">0</p>
+          </div>
+          <div class="stat-box">
+            <h3>Levantadas</h3>
+            <p id="totalLevantadas">0</p>
+          </div>
+          <div class="stat-box">
+            <h3>Entregues</h3>
+            <p id="totalEntregues">0</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="section-title">Dashboard de Estados</h2>
+            <div class="chart-box small">
+              <canvas id="graficoEstados"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Distribuição por Estado</h2>
+            <div class="chart-box small">
+              <canvas id="graficoCircularEstados"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Encomendas por Aluno</h2>
+          <div class="chart-box large">
+            <canvas id="graficoPorAluno"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="registar" class="anchor-offset">
+        <div class="card">
+          <h2 class="section-title">Registar Encomenda</h2>
+          <form onsubmit="registarEncomenda(event)">
+            <div class="grid-2">
+              <input type="text" id="descricao" placeholder="Descrição da encomenda" required>
+              <input type="text" id="aluno" placeholder="Nome do aluno" required>
+            </div>
+
+            <div class="grid-2">
+              <select id="tipo_entrega" required>
+                <option value="">Escolher tipo de entrega</option>
+                <option value="admin">Receber no administrador</option>
+                <option value="estafeta">Receber no estafeta</option>
+              </select>
+            </div>
+
+            <div class="actions">
+              <button type="submit">Registar encomenda</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="filtros" class="anchor-offset">
+        <div class="card">
+          <h2 class="section-title">Filtros e Pesquisa</h2>
+          <div class="grid-2">
+            <input
+              type="text"
+              id="pesquisaAluno"
+              placeholder="Pesquisar por nome do aluno"
+              oninput="aplicarFiltros()"
+            >
+            <select id="filtroEstado" onchange="aplicarFiltros()">
+              <option value="">Todos os estados</option>
+              <option value="Registada">Registada</option>
+              <option value="Disponível para levantamento">Disponível para levantamento</option>
+              <option value="Levantada">Levantada</option>
+              <option value="Entregue">Entregue</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="historico" class="anchor-offset">
+        <div class="card">
+          <h2 class="section-title">Histórico de Encomendas</h2>
+
+          <div class="actions">
+            <button onclick="exportarPDF()">Exportar para PDF</button>
+          </div>
+
+          <ul id="lista" class="list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const utilizador = JSON.parse(localStorage.getItem('utilizador'));
+    let todasEncomendas = [];
+    let grafico = null;
+    let graficoCircular = null;
+    let graficoAluno = null;
+
+    if (!utilizador || utilizador.tipo !== 'admin') {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('boasVindas').textContent = 'Bem-vindo, ' + utilizador.nome;
+
+    function logout() {
+      localStorage.removeItem('utilizador');
+      window.location.href = 'login.html';
+    }
+
+    function classeEstado(estado) {
+      if (estado === 'Registada') return 'status status-registada';
+      if (estado === 'Disponível para levantamento') return 'status status-disponivel';
+      if (estado === 'Levantada') return 'status status-levantada';
+      if (estado === 'Entregue') return 'status status-entregue';
+      return 'status';
+    }
+
+    function atualizarEstatisticas(encomendas) {
+      document.getElementById('totalEncomendas').textContent = encomendas.length;
+      document.getElementById('totalRegistadas').textContent =
+        encomendas.filter(e => e.estado === 'Registada').length;
+      document.getElementById('totalDisponiveis').textContent =
+        encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
+      document.getElementById('totalLevantadas').textContent =
+        encomendas.filter(e => e.estado === 'Levantada').length;
+      document.getElementById('totalEntregues').textContent =
+        encomendas.filter(e => e.estado === 'Entregue').length;
+    }
+
+    function atualizarGrafico(encomendas) {
+      const registadas = encomendas.filter(e => e.estado === 'Registada').length;
+      const disponiveis = encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
+      const levantadas = encomendas.filter(e => e.estado === 'Levantada').length;
+      const entregues = encomendas.filter(e => e.estado === 'Entregue').length;
+
+      const ctx = document.getElementById('graficoEstados').getContext('2d');
+      if (grafico) grafico.destroy();
+
+      grafico = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Registadas', 'Disponíveis', 'Levantadas', 'Entregues'],
+          datasets: [{
+            label: 'Número de encomendas',
+            data: [registadas, disponiveis, levantadas, entregues],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    function atualizarGraficoCircular(encomendas) {
+      const registadas = encomendas.filter(e => e.estado === 'Registada').length;
+      const disponiveis = encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
+      const levantadas = encomendas.filter(e => e.estado === 'Levantada').length;
+      const entregues = encomendas.filter(e => e.estado === 'Entregue').length;
+
+      const ctx = document.getElementById('graficoCircularEstados').getContext('2d');
+      if (graficoCircular) graficoCircular.destroy();
+
+      graficoCircular = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['Registadas', 'Disponíveis', 'Levantadas', 'Entregues'],
+          datasets: [{
+            data: [registadas, disponiveis, levantadas, entregues],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+
+    function atualizarGraficoPorAluno(encomendas) {
+      const contagemPorAluno = {};
+
+      encomendas.forEach((e) => {
+        contagemPorAluno[e.aluno] = (contagemPorAluno[e.aluno] || 0) + 1;
+      });
+
+      const ctx = document.getElementById('graficoPorAluno').getContext('2d');
+      if (graficoAluno) graficoAluno.destroy();
+
+      graficoAluno = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(contagemPorAluno),
+          datasets: [{
+            label: 'Número de encomendas por aluno',
+            data: Object.values(contagemPorAluno),
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarLista(encomendas) {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+
+      if (encomendas.length === 0) {
+        lista.innerHTML = '<li class="list-item">Nenhuma encomenda encontrada.</li>';
+        return;
+      }
+
+      encomendas.forEach((e) => {
+        const item = document.createElement('li');
+        item.className = 'list-item';
+
+        item.innerHTML = `
+          <strong>${e.descricao}</strong><br>
+          Aluno: ${e.aluno}<br>
+          Tipo de entrega: ${e.tipo_entrega || '-'}<br>
+          <span class="${classeEstado(e.estado)}">${e.estado}</span>
+
+          <div class="meta">
+            Data e hora de entrada: ${e.data_rececao || 'Sem informação'}<br>
+            Data disponível: ${e.data_disponivel || 'Ainda não disponível'}<br>
+            Data de levantamento: ${e.data_levantamento || 'Ainda não levantada'}<br>
+            Data de entrega: ${e.data_entrega || 'Ainda não entregue'}<br>
+            Última atualização: ${e.data_atualizacao || 'Sem informação'}
+          </div>
+
+          <div class="actions">
+            <button class="btn-warning" onclick="mudarEstado(${e.id}, 'Disponível para levantamento')">Disponível</button>
+            <button class="btn-success" onclick="mudarEstado(${e.id}, 'Levantada')">Levantada</button>
+            <button class="btn-purple" onclick="mudarEstado(${e.id}, 'Entregue')">Entregue</button>
+            <button class="btn-danger" onclick="apagarEncomenda(${e.id})">Apagar</button>
+          </div>
+        `;
+
+        lista.appendChild(item);
+      });
+    }
+
+    function aplicarFiltros() {
+      const nomePesquisa = document.getElementById('pesquisaAluno').value.trim().toLowerCase();
+      const estadoSelecionado = document.getElementById('filtroEstado').value;
+
+      const filtradas = todasEncomendas.filter((e) => {
+        const correspondeNome = e.aluno.toLowerCase().includes(nomePesquisa);
+        const correspondeEstado = estadoSelecionado === '' || e.estado === estadoSelecionado;
+        return correspondeNome && correspondeEstado;
+      });
+
+      renderizarLista(filtradas);
+    }
+
+    async function carregarEncomendas() {
+      const resposta = await fetch('/api/encomendas');
+      todasEncomendas = await resposta.json();
+
+      atualizarEstatisticas(todasEncomendas);
+      atualizarGrafico(todasEncomendas);
+      atualizarGraficoCircular(todasEncomendas);
+      atualizarGraficoPorAluno(todasEncomendas);
+      aplicarFiltros();
+    }
+
+    async function registarEncomenda(event) {
+      event.preventDefault();
+
+      const descricao = document.getElementById('descricao').value.trim();
+      const aluno = document.getElementById('aluno').value.trim();
+      const tipo_entrega = document.getElementById('tipo_entrega').value;
+
+      if (!descricao || !aluno || !tipo_entrega) {
+        alert('Preenche todos os campos.');
+        return;
+      }
+
+      const resposta = await fetch('/api/encomendas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ descricao, aluno, tipo_entrega })
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        alert('Erro: ' + (dados.erro || 'Não foi possível registar a encomenda.'));
+        return;
+      }
+
+      document.getElementById('descricao').value = '';
+      document.getElementById('aluno').value = '';
+      document.getElementById('tipo_entrega').value = '';
+
+      carregarEncomendas();
+    }
+
+    async function mudarEstado(id, novoEstado) {
+      const resposta = await fetch(`/api/encomendas/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado: novoEstado })
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        alert('Erro: ' + (dados.erro || 'Não foi possível atualizar o estado.'));
+        return;
+      }
+
+      carregarEncomendas();
+    }
+
+    async function apagarEncomenda(id) {
+      const resposta = await fetch(`/api/encomendas/${id}`, {
+        method: 'DELETE'
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        alert('Erro: ' + (dados.erro || 'Não foi possível apagar a encomenda.'));
+        return;
+      }
+
+      carregarEncomendas();
+    }
+
+    async function exportarPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const dataAtual = new Date().toLocaleString('pt-PT');
+      const total = todasEncomendas.length;
+      const registadas = todasEncomendas.filter(e => e.estado === 'Registada').length;
+      const disponiveis = todasEncomendas.filter(e => e.estado === 'Disponível para levantamento').length;
+      const levantadas = todasEncomendas.filter(e => e.estado === 'Levantada').length;
+      const entregues = todasEncomendas.filter(e => e.estado === 'Entregue').length;
+
+      let y = 15;
+
+      doc.setFillColor(31, 78, 121);
+      doc.rect(0, 0, 210, 28, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(20);
+      doc.text('UbiEncomendas', 14, 12);
+
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Relatório de Encomendas', 14, 20);
+      doc.text(`Data de emissão: ${dataAtual}`, 140, 20);
+
+      y = 38;
+
+      doc.setTextColor(0, 0, 0);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('Resumo Geral', 14, y);
+      y += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.text(`Total de encomendas: ${total}`, 14, y); y += 6;
+      doc.text(`Registadas: ${registadas}`, 14, y); y += 6;
+      doc.text(`Disponíveis para levantamento: ${disponiveis}`, 14, y); y += 6;
+      doc.text(`Levantadas: ${levantadas}`, 14, y); y += 6;
+      doc.text(`Entregues: ${entregues}`, 14, y); y += 10;
+
+      doc.line(14, y, 196, y);
+      y += 8;
+
+      todasEncomendas.forEach((e) => {
+        if (y > 255) {
+          doc.addPage();
+          y = 20;
+        }
+
+        doc.roundedRect(14, y - 4, 182, 38, 3, 3);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text(`Encomenda #${e.id}`, 18, y + 2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text(`Descrição: ${e.descricao || '-'}`, 18, y + 8);
+        doc.text(`Aluno: ${e.aluno || '-'}`, 18, y + 14);
+        doc.text(`Estado: ${e.estado || '-'}`, 18, y + 20);
+        doc.text(`Tipo de entrega: ${e.tipo_entrega || '-'}`, 18, y + 26);
+
+        doc.text(`Entrada: ${e.data_rececao || '-'}`, 105, y + 8);
+        doc.text(`Disponível: ${e.data_disponivel || '-'}`, 105, y + 14);
+        doc.text(`Levantamento: ${e.data_levantamento || '-'}`, 105, y + 20);
+        doc.text(`Entrega: ${e.data_entrega || '-'}`, 105, y + 26);
+
+        y += 44;
+      });
+
+      doc.save('relatorio_ubiencomendas.pdf');
+    }
+
+    carregarEncomendas();
+  </script>
+</body>
+</html>
