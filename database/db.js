@@ -1,6 +1,10 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
+/* =========================
+   LIGAÇÃO À BASE DE DADOS
+========================= */
+
 const dbPath = path.join(__dirname, 'ubiencomendas.db');
 
 const db = new sqlite3.Database(dbPath, (err) => {
@@ -11,7 +15,12 @@ const db = new sqlite3.Database(dbPath, (err) => {
   }
 });
 
+/* =========================
+   CRIAÇÃO DAS TABELAS
+========================= */
+
 db.serialize(() => {
+  // Tabela das encomendas
   db.run(`
     CREATE TABLE IF NOT EXISTS encomendas (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,23 +39,58 @@ db.serialize(() => {
     )
   `);
 
+  /* =========================
+     ATUALIZAÇÃO DA TABELA ENCOMENDAS
+     Caso a tabela já exista, adiciona colunas em falta
+  ========================= */
+
   db.all("PRAGMA table_info(encomendas)", [], (err, rows) => {
     if (!err) {
       const colunas = rows.map(coluna => coluna.name);
 
-      if (!colunas.includes('estado')) db.run("ALTER TABLE encomendas ADD COLUMN estado TEXT NOT NULL DEFAULT 'Registada'");
-      if (!colunas.includes('qr')) db.run("ALTER TABLE encomendas ADD COLUMN qr TEXT");
-      if (!colunas.includes('codigo_qr')) db.run("ALTER TABLE encomendas ADD COLUMN codigo_qr TEXT");
-      if (!colunas.includes('data_criacao')) db.run("ALTER TABLE encomendas ADD COLUMN data_criacao TEXT");
-      if (!colunas.includes('data_atualizacao')) db.run("ALTER TABLE encomendas ADD COLUMN data_atualizacao TEXT");
-      if (!colunas.includes('data_rececao')) db.run("ALTER TABLE encomendas ADD COLUMN data_rececao TEXT");
-      if (!colunas.includes('data_disponivel')) db.run("ALTER TABLE encomendas ADD COLUMN data_disponivel TEXT");
-      if (!colunas.includes('data_levantamento')) db.run("ALTER TABLE encomendas ADD COLUMN data_levantamento TEXT");
-      if (!colunas.includes('data_entrega')) db.run("ALTER TABLE encomendas ADD COLUMN data_entrega TEXT");
-      if (!colunas.includes('tipo_entrega')) db.run("ALTER TABLE encomendas ADD COLUMN tipo_entrega TEXT");
+      if (!colunas.includes('estado')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN estado TEXT NOT NULL DEFAULT 'Registada'");
+      }
+
+      if (!colunas.includes('qr')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN qr TEXT");
+      }
+
+      if (!colunas.includes('codigo_qr')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN codigo_qr TEXT");
+      }
+
+      if (!colunas.includes('data_criacao')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN data_criacao TEXT");
+      }
+
+      if (!colunas.includes('data_atualizacao')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN data_atualizacao TEXT");
+      }
+
+      if (!colunas.includes('data_rececao')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN data_rececao TEXT");
+      }
+
+      if (!colunas.includes('data_disponivel')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN data_disponivel TEXT");
+      }
+
+      if (!colunas.includes('data_levantamento')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN data_levantamento TEXT");
+      }
+
+      if (!colunas.includes('data_entrega')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN data_entrega TEXT");
+      }
+
+      if (!colunas.includes('tipo_entrega')) {
+        db.run("ALTER TABLE encomendas ADD COLUMN tipo_entrega TEXT");
+      }
     }
   });
 
+  // Tabela das notificações
   db.run(`
     CREATE TABLE IF NOT EXISTS notificacoes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -56,6 +100,7 @@ db.serialize(() => {
     )
   `);
 
+  // Tabela dos utilizadores
   db.run(`
     CREATE TABLE IF NOT EXISTS utilizadores (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -65,6 +110,10 @@ db.serialize(() => {
     )
   `);
 
+  /* =========================
+     UTILIZADORES DE TESTE
+  ========================= */
+
   db.run(`
     INSERT OR IGNORE INTO utilizadores (nome, password, tipo)
     VALUES
@@ -73,5 +122,9 @@ db.serialize(() => {
       ('estafeta1', '1234', 'estafeta')
   `);
 });
+
+/* =========================
+   EXPORTAÇÃO DA BASE DE DADOS
+========================= */
 
 module.exports = db;

@@ -5,13 +5,30 @@ const QRCode = require('qrcode');
 const app = express();
 const port = 3000;
 
+/* =========================
+   MIDDLEWARES
+========================= */
+
+// Servir ficheiros estáticos (HTML, CSS, JS)
 app.use(express.static('public'));
+
+// Permitir receber JSON no body
 app.use(express.json());
 
+/* =========================
+   FUNÇÕES AUXILIARES
+========================= */
+
+// Função para obter data/hora atual (formato PT)
 function agora() {
   return new Date().toLocaleString('pt-PT');
 }
 
+/* =========================
+   ENCOMENDAS
+========================= */
+
+// 🔹 Listar todas as encomendas
 app.get('/api/encomendas', (req, res) => {
   db.all('SELECT * FROM encomendas ORDER BY id DESC', [], (err, rows) => {
     if (err) return res.status(500).json({ erro: err.message });
@@ -19,6 +36,7 @@ app.get('/api/encomendas', (req, res) => {
   });
 });
 
+// 🔹 Listar encomendas de um aluno específico
 app.get('/api/encomendas/aluno/:nome', (req, res) => {
   const { nome } = req.params;
 
@@ -32,9 +50,11 @@ app.get('/api/encomendas/aluno/:nome', (req, res) => {
   );
 });
 
+// 🔹 Criar nova encomenda
 app.post('/api/encomendas', async (req, res) => {
   const { descricao, aluno, tipo_entrega } = req.body;
 
+  // Validação dos dados
   if (!descricao || !aluno || !tipo_entrega) {
     return res.status(400).json({
       erro: 'Descrição, aluno e tipo de entrega são obrigatórios.'
@@ -42,10 +62,12 @@ app.post('/api/encomendas', async (req, res) => {
   }
 
   try {
+    // Gerar código único e QR Code
     const codigo = `${descricao}-${aluno}-${Date.now()}`;
     const qr = await QRCode.toDataURL(codigo);
     const dataAtual = agora();
 
+    // Inserir na base de dados
     db.run(
       `INSERT INTO encomendas
       (descricao, aluno, estado, qr, codigo_qr, data_criacao, data_atualizacao, data_rececao, tipo_entrega)
@@ -57,6 +79,7 @@ app.post('/api/encomendas', async (req, res) => {
           return res.status(500).json({ erro: err.message });
         }
 
+        // Resposta ao cliente
         res.json({
           id: this.lastID,
           descricao,
@@ -76,16 +99,19 @@ app.post('/api/encomendas', async (req, res) => {
   }
 });
 
+// 🔹 Atualizar estado de uma encomenda
 app.put('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
   const { estado } = req.body;
 
+  // Validação
   if (!estado) {
     return res.status(400).json({ erro: 'O estado é obrigatório.' });
   }
 
   const dataAtual = agora();
 
+  // Verificar se a encomenda existe
   db.get('SELECT * FROM encomendas WHERE id = ?', [id], (erroBusca, encomenda) => {
     if (erroBusca) return res.status(500).json({ erro: erroBusca.message });
     if (!encomenda) return res.status(404).json({ erro: 'Encomenda não encontrada.' });
@@ -93,6 +119,7 @@ app.put('/api/encomendas/:id', (req, res) => {
     let query = 'UPDATE encomendas SET estado = ?, data_atualizacao = ?';
     const params = [estado, dataAtual];
 
+    // Atualizar datas conforme o estado
     if (estado === 'Disponível para levantamento') {
       query += ', data_disponivel = ?';
       params.push(dataAtual);
@@ -111,9 +138,11 @@ app.put('/api/encomendas/:id', (req, res) => {
     query += ' WHERE id = ?';
     params.push(id);
 
+    // Executar update
     db.run(query, params, function (err) {
       if (err) return res.status(500).json({ erro: err.message });
 
+      // Criar notificação
       if (estado === 'Disponível para levantamento') {
         db.run(
           'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
@@ -126,6 +155,7 @@ app.put('/api/encomendas/:id', (req, res) => {
   });
 });
 
+// 🔹 Apagar encomenda
 app.delete('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
 
@@ -135,6 +165,11 @@ app.delete('/api/encomendas/:id', (req, res) => {
   });
 });
 
+/* =========================
+   VALIDAÇÃO QR
+========================= */
+
+// 🔹 Validar QR Code (levantamento)
 app.post('/api/validar', (req, res) => {
   const { codigo } = req.body;
 
@@ -149,18 +184,21 @@ app.post('/api/validar', (req, res) => {
       if (err) return res.status(500).json({ erro: err.message });
       if (!encomenda) return res.status(404).json({ erro: 'Encomenda não encontrada.' });
 
+      // Verificar se já foi levantada
       if (encomenda.estado === 'Levantada' || encomenda.estado === 'Entregue') {
         return res.status(400).json({ erro: 'Esta encomenda já foi validada.' });
       }
 
       const dataAtual = agora();
 
+      // Atualizar estado para levantada
       db.run(
         'UPDATE encomendas SET estado = ?, data_atualizacao = ?, data_levantamento = ? WHERE id = ?',
         ['Levantada', dataAtual, dataAtual, encomenda.id],
         function (erro2) {
           if (erro2) return res.status(500).json({ erro: erro2.message });
 
+          // Criar notificação
           db.run(
             'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
             [encomenda.aluno, 'A tua encomenda foi levantada com sucesso.']
@@ -182,6 +220,11 @@ app.post('/api/validar', (req, res) => {
   );
 });
 
+/* =========================
+   NOTIFICAÇÕES
+========================= */
+
+// 🔹 Obter notificações de um aluno
 app.get('/api/notificacoes/:aluno', (req, res) => {
   const { aluno } = req.params;
 
@@ -195,6 +238,11 @@ app.get('/api/notificacoes/:aluno', (req, res) => {
   );
 });
 
+/* =========================
+   LOGIN
+========================= */
+
+// 🔹 Login de utilizador
 app.post('/api/login', (req, res) => {
   const { nome, password } = req.body;
 
@@ -221,6 +269,11 @@ app.post('/api/login', (req, res) => {
   );
 });
 
+/* =========================
+   SERVIDOR
+========================= */
+
+// 🔹 Iniciar servidor
 app.listen(port, () => {
   console.log(`Servidor a correr em http://localhost:${port}`);
 });

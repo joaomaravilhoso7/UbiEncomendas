@@ -1,14 +1,14 @@
 {
   "name": "ubiencomendas",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "Sistema universitário de gestão de encomendas com QR Code",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "express": "^5.2.1",
     "qrcode": "^1.5.4",
