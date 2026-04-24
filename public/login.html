@@ -1,14 +1,25 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+  <!-- Configurações básicas -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Título da página -->
   <title>Login</title>
+
+  <!-- CSS -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+  <!-- Container principal -->
   <div class="container">
+
+    <!-- Caixa central de login -->
     <div class="center-box card">
+
+      <!-- Branding / Título -->
       <div style="text-align: center; margin-bottom: 18px;">
         <div class="brand" style="font-size: 32px;">UbiEncomendas</div>
         <p class="small" style="margin-top: 8px;">
@@ -16,22 +27,29 @@
         </p>
       </div>
 
+      <!-- Título da página -->
       <h1 style="font-size: 36px; text-align: center;">Login</h1>
+
+      <!-- Descrição -->
       <p class="small" style="margin-bottom: 18px; text-align: center;">
         Introduz as tuas credenciais para aceder ao sistema.
       </p>
 
+      <!-- Formulário de login -->
       <form onsubmit="fazerLogin(event)">
         <input type="text" id="nome" placeholder="Nome de utilizador" required>
         <input type="password" id="password" placeholder="Password" required>
 
+        <!-- Botão de login -->
         <div class="actions">
           <button type="submit" style="width: 100%;">Entrar</button>
         </div>
       </form>
 
+      <!-- Mensagens de erro ou sucesso -->
       <div id="mensagem"></div>
 
+      <!-- Contas de teste -->
       <div class="card" style="margin-top: 18px; padding: 18px;">
         <h3 style="margin-bottom: 10px;">Contas de teste</h3>
         <p class="small">
@@ -45,48 +63,21 @@
         </p>
       </div>
 
+      <!-- Botão voltar -->
       <div class="actions" style="justify-content: center; margin-top: 10px;">
         <a href="index.html" class="btn btn-secondary">Voltar à página inicial</a>
       </div>
 
+      <!-- Rodapé -->
       <div class="footer-note">
         Sistema UbiEncomendas
       </div>
+
     </div>
   </div>
 
-  <script>
-    async function fazerLogin(event) {
-      event.preventDefault();
+  <!-- Script de login -->
+  <script src="js/login.js"></script>
 
-      const nome = document.getElementById('nome').value.trim();
-      const password = document.getElementById('password').value.trim();
-
-      const resposta = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, password })
-      });
-
-      const dados = await resposta.json();
-      const mensagem = document.getElementById('mensagem');
-
-      if (!resposta.ok) {
-        mensagem.className = 'error-box';
-        mensagem.textContent = 'Erro: ' + (dados.erro || 'Não foi possível iniciar sessão.');
-        return;
-      }
-
-      localStorage.setItem('utilizador', JSON.stringify(dados.utilizador));
-
-      if (dados.utilizador.tipo === 'admin') {
-        window.location.href = 'admin.html';
-      } else if (dados.utilizador.tipo === 'aluno') {
-        window.location.href = 'aluno.html';
-      } else if (dados.utilizador.tipo === 'estafeta') {
-        window.location.href = 'estafeta.html';
-      }
-    }
-  </script>
 </body>
 </html>

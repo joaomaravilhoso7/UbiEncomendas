@@ -513,3 +513,22 @@ hr {
     font-size: 30px;
   }
 }
+/* ===============================
+   TAMANHO DOS GRÁFICOS
+=============================== */
+
+canvas {
+  max-height: 300px;
+}
+
+.chart-box {
+  height: 300px;
+}
+
+.chart-box.small {
+  height: 250px;
+}
+
+.chart-box.large {
+  height: 350px;
+}

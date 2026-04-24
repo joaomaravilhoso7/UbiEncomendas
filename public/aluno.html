@@ -1,42 +1,69 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+  <!-- Configuração básica do HTML -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Título da página -->
   <title>Painel do Aluno</title>
+
+  <!-- Ligação ao ficheiro de estilos CSS -->
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- Biblioteca jsPDF usada para exportar dados em PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
+
 <body>
   <div class="layout">
+
+    <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar">
       <div>
+        <!-- Nome do sistema -->
         <div class="sidebar-brand">UbiEncomendas</div>
+        <!-- Subtítulo da área -->
         <div class="sidebar-subtitle">Área do Aluno</div>
       </div>
 
+      <!-- Menu de navegação lateral -->
       <nav class="sidebar-nav">
+        <!-- Âncoras para navegar dentro da página -->
         <a href="#encomendas">Minhas Encomendas</a>
         <a href="#notificacoes">Notificações</a>
+
+        <!-- Botão para exportar PDF -->
         <button onclick="exportarPDFAluno()">Exportar PDF</button>
+
+        <!-- Botão de logout -->
         <button onclick="logout()">Sair</button>
       </nav>
 
+      <!-- Texto no fundo da sidebar -->
       <div class="sidebar-footer">
         Consulta e acompanhamento das encomendas
       </div>
     </aside>
 
+    <!-- ================= CONTEÚDO PRINCIPAL ================= -->
     <main class="main-content">
+
+      <!-- Barra superior -->
       <div class="topbar">
         <div>
+          <!-- Nome do sistema -->
           <div class="brand">UbiEncomendas</div>
+
+          <!-- Mensagem de boas-vindas (preenchida via JS) -->
           <p id="boasVindas" class="welcome"></p>
         </div>
       </div>
 
+      <!-- Título principal -->
       <h1>Painel do Aluno</h1>
 
+      <!-- Pequenos indicadores visuais das funcionalidades -->
       <div class="badge-row">
         <span class="badge">Consulta de encomendas</span>
         <span class="badge">QR Code</span>
@@ -44,195 +71,38 @@
         <span class="badge">Notificações</span>
       </div>
 
+      <!-- ================= SECÇÃO: ENCOMENDAS ================= -->
       <section id="encomendas" class="anchor-offset">
         <div class="card">
           <h2 class="section-title">Minhas Encomendas</h2>
 
+          <!-- Botão para exportar encomendas em PDF -->
           <div class="actions">
-            <button onclick="exportarPDFAluno()">Exportar minhas encomendas em PDF</button>
+            <button onclick="exportarPDFAluno()">
+              Exportar minhas encomendas em PDF
+            </button>
           </div>
 
+          <!-- Lista onde as encomendas vão ser inseridas dinamicamente -->
           <ul id="lista" class="list"></ul>
         </div>
       </section>
 
+      <!-- ================= SECÇÃO: NOTIFICAÇÕES ================= -->
       <section id="notificacoes" class="anchor-offset">
         <div class="card">
           <h2 class="section-title">Notificações</h2>
+
+          <!-- Lista de notificações (preenchida via JS) -->
           <ul id="notificacoesLista" class="list"></ul>
         </div>
       </section>
+
     </main>
   </div>
 
-  <script>
-    const utilizador = JSON.parse(localStorage.getItem('utilizador'));
+  <!-- Script JavaScript com a lógica do aluno -->
+  <script src="js/aluno.js"></script>
 
-    if (!utilizador || utilizador.tipo !== 'aluno') {
-      window.location.href = 'login.html';
-    }
-
-    document.getElementById('boasVindas').textContent = 'Bem-vindo, ' + utilizador.nome;
-
-    function logout() {
-      localStorage.removeItem('utilizador');
-      window.location.href = 'login.html';
-    }
-
-    function classeEstado(estado) {
-      if (estado === 'Registada') return 'status status-registada';
-      if (estado === 'Disponível para levantamento') return 'status status-disponivel';
-      if (estado === 'Levantada') return 'status status-levantada';
-      if (estado === 'Entregue') return 'status status-entregue';
-      return 'status';
-    }
-
-    async function carregarEncomendas(nome) {
-      const resposta = await fetch(`/api/encomendas/aluno/${encodeURIComponent(nome)}`);
-      const encomendas = await resposta.json();
-
-      const lista = document.getElementById('lista');
-      lista.innerHTML = '';
-
-      if (!resposta.ok) {
-        lista.innerHTML = `<li class="list-item">Erro: ${encomendas.erro || 'Não foi possível carregar as encomendas.'}</li>`;
-        return;
-      }
-
-      if (encomendas.length === 0) {
-        lista.innerHTML = '<li class="list-item">Não tens encomendas.</li>';
-        return;
-      }
-
-      encomendas.forEach((e) => {
-        const item = document.createElement('li');
-        item.className = 'list-item';
-
-        item.innerHTML = `
-          <strong>${e.descricao}</strong><br>
-          Tipo de entrega: ${e.tipo_entrega || '-'}<br>
-          <span class="${classeEstado(e.estado)}">${e.estado}</span>
-
-          <div class="meta">
-            Entrada no sistema: ${e.data_rececao || 'Sem informação'}<br>
-            Disponível para levantamento: ${e.data_disponivel || 'Ainda não disponível'}<br>
-            Levantamento: ${e.data_levantamento || 'Ainda não levantada'}<br>
-            Entrega: ${e.data_entrega || 'Ainda não entregue'}
-          </div>
-
-          ${e.qr ? `<img class="qr-img" src="${e.qr}" alt="QR Code">` : ''}
-          <br>
-          <small class="small">Código QR: ${e.codigo_qr || '-'}</small>
-        `;
-
-        lista.appendChild(item);
-      });
-    }
-
-    async function carregarNotificacoes(nome) {
-      const resposta = await fetch(`/api/notificacoes/${encodeURIComponent(nome)}`);
-      const notificacoes = await resposta.json();
-
-      const lista = document.getElementById('notificacoesLista');
-      lista.innerHTML = '';
-
-      if (!resposta.ok) {
-        lista.innerHTML = `<li class="list-item">Erro: ${notificacoes.erro || 'Não foi possível carregar as notificações.'}</li>`;
-        return;
-      }
-
-      if (notificacoes.length === 0) {
-        lista.innerHTML = '<li class="list-item">Sem notificações.</li>';
-        return;
-      }
-
-      notificacoes.forEach((n) => {
-        const item = document.createElement('li');
-        item.className = 'list-item';
-        item.innerHTML = `
-          <strong>Notificação</strong><br>
-          <div class="meta">${n.mensagem}</div>
-        `;
-        lista.appendChild(item);
-      });
-    }
-
-    async function exportarPDFAluno() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-
-      const resposta = await fetch(`/api/encomendas/aluno/${encodeURIComponent(utilizador.nome)}`);
-      const encomendas = await resposta.json();
-
-      if (!resposta.ok) {
-        alert('Erro ao gerar PDF.');
-        return;
-      }
-
-      const dataAtual = new Date().toLocaleString('pt-PT');
-      let y = 15;
-
-      doc.setFillColor(31, 78, 121);
-      doc.rect(0, 0, 210, 28, 'F');
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(20);
-      doc.text('UbiEncomendas', 14, 12);
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(11);
-      doc.text('Relatório do Aluno', 14, 20);
-      doc.text(`Data de emissão: ${dataAtual}`, 138, 20);
-
-      y = 38;
-
-      doc.setTextColor(0, 0, 0);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(14);
-      doc.text(`Aluno: ${utilizador.nome}`, 14, y);
-      y += 10;
-
-      if (encomendas.length === 0) {
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(11);
-        doc.text('Não existem encomendas registadas para este aluno.', 14, y);
-      } else {
-        encomendas.forEach((e) => {
-          if (y > 255) {
-            doc.addPage();
-            y = 20;
-          }
-
-          doc.setDrawColor(220, 220, 220);
-          doc.roundedRect(14, y - 4, 182, 36, 3, 3);
-
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(11);
-          doc.text(`Encomenda #${e.id}`, 18, y + 2);
-
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(10);
-          doc.text(`Descrição: ${e.descricao || '-'}`, 18, y + 8);
-          doc.text(`Estado: ${e.estado || '-'}`, 18, y + 14);
-          doc.text(`Tipo de entrega: ${e.tipo_entrega || '-'}`, 18, y + 20);
-          doc.text(`Entrada: ${e.data_rececao || '-'}`, 105, y + 8);
-          doc.text(`Levantamento: ${e.data_levantamento || '-'}`, 105, y + 14);
-          doc.text(`Entrega: ${e.data_entrega || '-'}`, 105, y + 20);
-
-          y += 40;
-        });
-      }
-
-      doc.save(`encomendas_${utilizador.nome}.pdf`);
-    }
-
-    async function carregarTudo() {
-      await carregarEncomendas(utilizador.nome);
-      await carregarNotificacoes(utilizador.nome);
-    }
-
-    carregarTudo();
-  </script>
 </body>
 </html>
