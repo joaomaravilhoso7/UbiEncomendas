@@ -2,9 +2,10 @@ const express = require('express');
 const db = require('./database/db');
 const QRCode = require('qrcode');
 
-const app = express();
 const port = process.env.PORT || 3000;
-
+app.listen(port, () => {
+  console.log("Server running on port " + port);
+});
 /* =========================
    MIDDLEWARES
 ========================= */
