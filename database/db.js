@@ -1,7 +1,8 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-const dbPath = path.join(__dirname, 'ubiencomendas.db');
+// 🔥 Usa variável de ambiente se existir
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'ubiencomendas.db');
 
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
