@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('./database/db');
 const QRCode = require('qrcode');
 
+const app = express();
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
   console.log("Server running on port " + port);
@@ -276,5 +277,6 @@ app.post('/api/login', (req, res) => {
 
 // 🔹 Iniciar servidor
 app.listen(port, () => {
-  console.log(`Servidor a correr em http://localhost:${port}`);
+  console.log(`Servidor a correr na porta ${port}`);
+});
 });
