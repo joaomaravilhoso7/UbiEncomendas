@@ -275,8 +275,7 @@ app.post('/api/login', (req, res) => {
    SERVIDOR
 ========================= */
 
-// 🔹 Iniciar servidor
+// Iniciar servidor
 app.listen(port, () => {
   console.log(`Servidor a correr na porta ${port}`);
-});
 });
