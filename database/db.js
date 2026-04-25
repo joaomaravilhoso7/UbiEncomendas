@@ -56,23 +56,24 @@ db.serialize(() => {
 
   // 👨‍💼 Utilizadores por defeito (evita duplicados)
   db.run(`
-    INSERT INTO utilizadores (nome, password, tipo)
-    SELECT 'admin', '1234', 'admin'
-    WHERE NOT EXISTS (SELECT 1 FROM utilizadores WHERE nome='admin')
-  `);
+  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+  VALUES (1, 'admin', '1234', 'admin')
+`);
 
-  db.run(`
-    INSERT INTO utilizadores (nome, password, tipo)
-    SELECT 'antonieta', '1234', 'funcionario'
-    WHERE NOT EXISTS (SELECT 1 FROM utilizadores WHERE nome='antonieta')
-  `);
+db.run(`
+  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+  VALUES (2, 'antonieta', '1234', 'funcionario')
+`);
 
-  db.run(`
-    INSERT INTO utilizadores (nome, password, tipo)
-    SELECT 'estafeta1', '1234', 'estafeta'
-    WHERE NOT EXISTS (SELECT 1 FROM utilizadores WHERE nome='estafeta1')
-  `);
+db.run(`
+  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+  VALUES (3, 'joao', '1234', 'aluno')
+`);
 
+db.run(`
+  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+  VALUES (4, 'estafeta1', '1234', 'estafeta')
+`);
 });
 
 module.exports = db;
