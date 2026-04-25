@@ -4,24 +4,22 @@ const QRCode = require('qrcode');
 
 const app = express();
 const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log("Server running on port " + port);
-});
+
 /* =========================
    MIDDLEWARES
 ========================= */
 
-// Servir ficheiros estáticos (HTML, CSS, JS)
+// Servir ficheiros da pasta public
 app.use(express.static('public'));
 
-// Permitir receber JSON no body
+// Permitir receber JSON
 app.use(express.json());
 
 /* =========================
-   FUNÇÕES AUXILIARES
+   FUNÇÃO AUXILIAR
 ========================= */
 
-// Função para obter data/hora atual (formato PT)
+// Data e hora atual em formato português
 function agora() {
   return new Date().toLocaleString('pt-PT');
 }
@@ -30,7 +28,7 @@ function agora() {
    ENCOMENDAS
 ========================= */
 
-// 🔹 Listar todas as encomendas
+// Listar todas as encomendas
 app.get('/api/encomendas', (req, res) => {
   db.all('SELECT * FROM encomendas ORDER BY id DESC', [], (err, rows) => {
     if (err) return res.status(500).json({ erro: err.message });
@@ -38,7 +36,7 @@ app.get('/api/encomendas', (req, res) => {
   });
 });
 
-// 🔹 Listar encomendas de um aluno específico
+// Listar encomendas de um aluno
 app.get('/api/encomendas/aluno/:nome', (req, res) => {
   const { nome } = req.params;
 
@@ -52,11 +50,10 @@ app.get('/api/encomendas/aluno/:nome', (req, res) => {
   );
 });
 
-// 🔹 Criar nova encomenda
+// Criar encomenda
 app.post('/api/encomendas', async (req, res) => {
   const { descricao, aluno, tipo_entrega } = req.body;
 
-  // Validação dos dados
   if (!descricao || !aluno || !tipo_entrega) {
     return res.status(400).json({
       erro: 'Descrição, aluno e tipo de entrega são obrigatórios.'
@@ -64,24 +61,28 @@ app.post('/api/encomendas', async (req, res) => {
   }
 
   try {
-    // Gerar código único e QR Code
     const codigo = `${descricao}-${aluno}-${Date.now()}`;
     const qr = await QRCode.toDataURL(codigo);
     const dataAtual = agora();
 
-    // Inserir na base de dados
     db.run(
       `INSERT INTO encomendas
       (descricao, aluno, estado, qr, codigo_qr, data_criacao, data_atualizacao, data_rececao, tipo_entrega)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [descricao, aluno, 'Registada', qr, codigo, dataAtual, dataAtual, dataAtual, tipo_entrega],
+      [
+        descricao,
+        aluno,
+        'Registada',
+        qr,
+        codigo,
+        dataAtual,
+        dataAtual,
+        dataAtual,
+        tipo_entrega
+      ],
       function (err) {
-        if (err) {
-          console.error('ERRO AO INSERIR ENCOMENDA:', err.message);
-          return res.status(500).json({ erro: err.message });
-        }
+        if (err) return res.status(500).json({ erro: err.message });
 
-        // Resposta ao cliente
         res.json({
           id: this.lastID,
           descricao,
@@ -101,19 +102,17 @@ app.post('/api/encomendas', async (req, res) => {
   }
 });
 
-// 🔹 Atualizar estado de uma encomenda
+// Atualizar estado da encomenda
 app.put('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
   const { estado } = req.body;
 
-  // Validação
   if (!estado) {
     return res.status(400).json({ erro: 'O estado é obrigatório.' });
   }
 
   const dataAtual = agora();
 
-  // Verificar se a encomenda existe
   db.get('SELECT * FROM encomendas WHERE id = ?', [id], (erroBusca, encomenda) => {
     if (erroBusca) return res.status(500).json({ erro: erroBusca.message });
     if (!encomenda) return res.status(404).json({ erro: 'Encomenda não encontrada.' });
@@ -121,7 +120,6 @@ app.put('/api/encomendas/:id', (req, res) => {
     let query = 'UPDATE encomendas SET estado = ?, data_atualizacao = ?';
     const params = [estado, dataAtual];
 
-    // Atualizar datas conforme o estado
     if (estado === 'Disponível para levantamento') {
       query += ', data_disponivel = ?';
       params.push(dataAtual);
@@ -140,11 +138,9 @@ app.put('/api/encomendas/:id', (req, res) => {
     query += ' WHERE id = ?';
     params.push(id);
 
-    // Executar update
     db.run(query, params, function (err) {
       if (err) return res.status(500).json({ erro: err.message });
 
-      // Criar notificação
       if (estado === 'Disponível para levantamento') {
         db.run(
           'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
@@ -157,7 +153,7 @@ app.put('/api/encomendas/:id', (req, res) => {
   });
 });
 
-// 🔹 Apagar encomenda
+// Apagar encomenda
 app.delete('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
 
@@ -168,10 +164,10 @@ app.delete('/api/encomendas/:id', (req, res) => {
 });
 
 /* =========================
-   VALIDAÇÃO QR
+   VALIDAÇÃO QR CODE
 ========================= */
 
-// 🔹 Validar QR Code (levantamento)
+// Validar QR Code
 app.post('/api/validar', (req, res) => {
   const { codigo } = req.body;
 
@@ -186,21 +182,18 @@ app.post('/api/validar', (req, res) => {
       if (err) return res.status(500).json({ erro: err.message });
       if (!encomenda) return res.status(404).json({ erro: 'Encomenda não encontrada.' });
 
-      // Verificar se já foi levantada
       if (encomenda.estado === 'Levantada' || encomenda.estado === 'Entregue') {
         return res.status(400).json({ erro: 'Esta encomenda já foi validada.' });
       }
 
       const dataAtual = agora();
 
-      // Atualizar estado para levantada
       db.run(
         'UPDATE encomendas SET estado = ?, data_atualizacao = ?, data_levantamento = ? WHERE id = ?',
         ['Levantada', dataAtual, dataAtual, encomenda.id],
         function (erro2) {
           if (erro2) return res.status(500).json({ erro: erro2.message });
 
-          // Criar notificação
           db.run(
             'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
             [encomenda.aluno, 'A tua encomenda foi levantada com sucesso.']
@@ -226,7 +219,7 @@ app.post('/api/validar', (req, res) => {
    NOTIFICAÇÕES
 ========================= */
 
-// 🔹 Obter notificações de um aluno
+// Listar notificações do aluno
 app.get('/api/notificacoes/:aluno', (req, res) => {
   const { aluno } = req.params;
 
@@ -244,7 +237,7 @@ app.get('/api/notificacoes/:aluno', (req, res) => {
    LOGIN
 ========================= */
 
-// 🔹 Login de utilizador
+// Login
 app.post('/api/login', (req, res) => {
   const { nome, password } = req.body;
 
@@ -275,7 +268,6 @@ app.post('/api/login', (req, res) => {
    SERVIDOR
 ========================= */
 
-// Iniciar servidor
 app.listen(port, () => {
   console.log(`Servidor a correr na porta ${port}`);
 });
