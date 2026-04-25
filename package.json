@@ -1,10 +1,10 @@
 {
   "name": "ubiencomendas",
   "version": "1.0.0",
-  "description": "Sistema universitário de gestão de encomendas com QR Code",
+  "description": "Sistema universitário de gestão de encomendas",
   "main": "server.js",
   "scripts": {
-    "start": "npm start"
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
