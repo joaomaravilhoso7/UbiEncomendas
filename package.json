@@ -4,14 +4,14 @@
   "description": "Sistema universitário de gestão de encomendas com QR Code",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "npm start"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "better-sqlite3": "^12.9.0",
     "express": "^5.2.1",
-    "qrcode": "^1.5.4",
-    "sqlite3": "^6.0.1"
+    "qrcode": "^1.5.4"
   }
 }

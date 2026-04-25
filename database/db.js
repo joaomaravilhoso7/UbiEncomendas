@@ -1,5 +1,5 @@
-const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
+const Database = require('better-sqlite3');
+const db = new Database('./database/ubiencomendas.db');
 
 /* =========================
    LIGAÇÃO À BASE DE DADOS
