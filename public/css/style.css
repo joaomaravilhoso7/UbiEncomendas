@@ -546,3 +546,23 @@ body {
     white-space: nowrap;
   }
 }
+/* ===============================
+   MOBILE: MENU NO FIM DA PÁGINA
+=============================== */
+
+@media (max-width: 600px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main-content {
+    order: 1;
+  }
+
+  .sidebar {
+    order: 2;
+    margin-top: 30px;
+    border-radius: 26px 26px 0 0;
+  }
+}
