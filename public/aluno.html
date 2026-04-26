@@ -1,69 +1,44 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <!-- Configuração básica do HTML -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- Título da página -->
   <title>Painel do Aluno</title>
-
-  <!-- Ligação ao ficheiro de estilos CSS -->
   <link rel="stylesheet" href="css/style.css">
-
-  <!-- Biblioteca jsPDF usada para exportar dados em PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 
 <body>
   <div class="layout">
 
-    <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar">
       <div>
-        <!-- Nome do sistema -->
         <div class="sidebar-brand">UbiEncomendas</div>
-        <!-- Subtítulo da área -->
         <div class="sidebar-subtitle">Área do Aluno</div>
       </div>
 
-      <!-- Menu de navegação lateral -->
       <nav class="sidebar-nav">
-        <!-- Âncoras para navegar dentro da página -->
-        <a href="#encomendas">Minhas Encomendas</a>
-        <a href="#notificacoes">Notificações</a>
-
-        <!-- Botão para exportar PDF -->
+        <button onclick="mostrarSecaoAluno('encomendas')">Ver encomendas</button>
+        <button onclick="mostrarSecaoAluno('notificacoes')">Ver notificações</button>
         <button onclick="exportarPDFAluno()">Exportar PDF</button>
-
-        <!-- Botão de logout -->
         <button onclick="logout()">Sair</button>
       </nav>
 
-      <!-- Texto no fundo da sidebar -->
       <div class="sidebar-footer">
         Consulta e acompanhamento das encomendas
       </div>
     </aside>
 
-    <!-- ================= CONTEÚDO PRINCIPAL ================= -->
     <main class="main-content">
-
-      <!-- Barra superior -->
       <div class="topbar">
         <div>
-          <!-- Nome do sistema -->
           <div class="brand">UbiEncomendas</div>
-
-          <!-- Mensagem de boas-vindas (preenchida via JS) -->
           <p id="boasVindas" class="welcome"></p>
         </div>
       </div>
 
-      <!-- Título principal -->
       <h1>Painel do Aluno</h1>
 
-      <!-- Pequenos indicadores visuais das funcionalidades -->
       <div class="badge-row">
         <span class="badge">Consulta de encomendas</span>
         <span class="badge">QR Code</span>
@@ -71,38 +46,41 @@
         <span class="badge">Notificações</span>
       </div>
 
-      <!-- ================= SECÇÃO: ENCOMENDAS ================= -->
-      <section id="encomendas" class="anchor-offset">
+      <div class="grid-2">
+        <button onclick="mostrarSecaoAluno('encomendas')" class="btn">
+          Ver minhas encomendas
+        </button>
+
+        <button onclick="mostrarSecaoAluno('notificacoes')" class="btn btn-secondary">
+          Ver notificações
+        </button>
+      </div>
+
+      <br>
+
+      <section id="secao-encomendas" class="anchor-offset" style="display: none;">
         <div class="card">
           <h2 class="section-title">Minhas Encomendas</h2>
 
-          <!-- Botão para exportar encomendas em PDF -->
           <div class="actions">
             <button onclick="exportarPDFAluno()">
               Exportar minhas encomendas em PDF
             </button>
           </div>
 
-          <!-- Lista onde as encomendas vão ser inseridas dinamicamente -->
           <ul id="lista" class="list"></ul>
         </div>
       </section>
 
-      <!-- ================= SECÇÃO: NOTIFICAÇÕES ================= -->
-      <section id="notificacoes" class="anchor-offset">
+      <section id="secao-notificacoes" class="anchor-offset" style="display: none;">
         <div class="card">
           <h2 class="section-title">Notificações</h2>
-
-          <!-- Lista de notificações (preenchida via JS) -->
           <ul id="notificacoesLista" class="list"></ul>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- Script JavaScript com a lógica do aluno -->
   <script src="js/aluno.js"></script>
-
 </body>
 </html>

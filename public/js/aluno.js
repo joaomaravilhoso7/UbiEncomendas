@@ -1,21 +1,29 @@
-// Obter o utilizador guardado no localStorage
 const utilizador = JSON.parse(localStorage.getItem('utilizador'));
 
-// Verificar se existe utilizador e se é do tipo aluno
 if (!utilizador || utilizador.tipo !== 'aluno') {
   window.location.href = 'login.html';
 }
 
-// Mostrar mensagem de boas-vindas
 document.getElementById('boasVindas').textContent = 'Bem-vindo, ' + utilizador.nome;
 
-// Terminar sessão
 function logout() {
   localStorage.removeItem('utilizador');
   window.location.href = 'login.html';
 }
 
-// Devolve a classe CSS correspondente ao estado da encomenda
+function mostrarSecaoAluno(secao) {
+  document.getElementById('secao-encomendas').style.display = 'none';
+  document.getElementById('secao-notificacoes').style.display = 'none';
+
+  if (secao === 'encomendas') {
+    document.getElementById('secao-encomendas').style.display = 'block';
+  }
+
+  if (secao === 'notificacoes') {
+    document.getElementById('secao-notificacoes').style.display = 'block';
+  }
+}
+
 function classeEstado(estado) {
   if (estado === 'Registada') return 'status status-registada';
   if (estado === 'Disponível para levantamento') return 'status status-disponivel';
@@ -24,7 +32,6 @@ function classeEstado(estado) {
   return 'status';
 }
 
-// Carregar encomendas do aluno
 async function carregarEncomendas(nome) {
   const resposta = await fetch(`/api/encomendas/aluno/${encodeURIComponent(nome)}`);
   const encomendas = await resposta.json();
@@ -42,7 +49,6 @@ async function carregarEncomendas(nome) {
     return;
   }
 
-  // Criar um item visual para cada encomenda
   encomendas.forEach((e) => {
     const item = document.createElement('li');
     item.className = 'list-item';
@@ -68,7 +74,6 @@ async function carregarEncomendas(nome) {
   });
 }
 
-// Carregar notificações do aluno
 async function carregarNotificacoes(nome) {
   const resposta = await fetch(`/api/notificacoes/${encodeURIComponent(nome)}`);
   const notificacoes = await resposta.json();
@@ -86,13 +91,12 @@ async function carregarNotificacoes(nome) {
     return;
   }
 
-  // Criar um item visual para cada notificação
   notificacoes.forEach((n) => {
     const item = document.createElement('li');
     item.className = 'list-item';
 
     item.innerHTML = `
-      <strong>Notificação</strong><br>
+      <strong>Notificação</strong>
       <div class="meta">${n.mensagem}</div>
     `;
 
@@ -100,7 +104,6 @@ async function carregarNotificacoes(nome) {
   });
 }
 
-// Exportar encomendas do aluno para PDF
 async function exportarPDFAluno() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
@@ -116,7 +119,6 @@ async function exportarPDFAluno() {
   const dataAtual = new Date().toLocaleString('pt-PT');
   let y = 15;
 
-  // Cabeçalho do PDF
   doc.setFillColor(31, 78, 121);
   doc.rect(0, 0, 210, 28, 'F');
 
@@ -132,20 +134,17 @@ async function exportarPDFAluno() {
 
   y = 38;
 
-  // Identificação do aluno
   doc.setTextColor(0, 0, 0);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
   doc.text(`Aluno: ${utilizador.nome}`, 14, y);
   y += 10;
 
-  // Caso não existam encomendas
   if (encomendas.length === 0) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(11);
     doc.text('Não existem encomendas registadas para este aluno.', 14, y);
   } else {
-    // Listar encomendas no PDF
     encomendas.forEach((e) => {
       if (y > 255) {
         doc.addPage();
@@ -172,11 +171,9 @@ async function exportarPDFAluno() {
     });
   }
 
-  // Guardar/descarregar o PDF
   doc.save(`encomendas_${utilizador.nome}.pdf`);
 }
 
-// Carregar encomendas e notificações ao abrir a página
 async function carregarTudo() {
   await carregarEncomendas(utilizador.nome);
   await carregarNotificacoes(utilizador.nome);
