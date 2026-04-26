@@ -250,3 +250,142 @@ canvas {
     width: 100%;
   }
 }
+/* ===============================
+   FIX FINAL PC + TELEMÓVEL
+=============================== */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Sidebar bonita */
+.sidebar {
+  min-height: 100vh;
+  flex-shrink: 0;
+}
+
+.sidebar-nav a,
+.sidebar-nav button {
+  display: block;
+  text-decoration: none;
+  margin-bottom: 8px;
+}
+
+/* Conteúdo não fica esmagado */
+.main-content {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Cards das encomendas */
+.list-item {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.list-item strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* Botões das encomendas */
+.list-item .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.list-item .actions button {
+  width: auto;
+}
+
+/* Gráficos */
+.chart-box {
+  min-height: 260px;
+}
+
+/* Telemóvel/tablet */
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    border-radius: 0 0 22px 22px;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sidebar-nav a,
+  .sidebar-nav button {
+    flex: 1 1 45%;
+    text-align: center;
+    margin-bottom: 0;
+  }
+
+  .main-content {
+    padding: 18px 14px;
+  }
+
+  .grid-2,
+  .grid-3,
+  .grid-5 {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 18px;
+  }
+}
+
+/* Telemóvel pequeno */
+@media (max-width: 600px) {
+  h1 {
+    font-size: 30px;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+
+  .brand {
+    font-size: 26px;
+  }
+
+  .sidebar-nav a,
+  .sidebar-nav button {
+    flex: 1 1 100%;
+  }
+
+  .list-item {
+    padding: 16px;
+  }
+
+  .list-item .actions {
+    flex-direction: column;
+  }
+
+  .list-item .actions button {
+    width: 100%;
+  }
+
+  .qr-img {
+    width: 130px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 16px;
+  }
+}
