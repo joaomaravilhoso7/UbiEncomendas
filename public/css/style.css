@@ -566,3 +566,57 @@ body {
     border-radius: 26px 26px 0 0;
   }
 }
+/* ===============================
+   LOGIN - ESPAÇAMENTO
+=============================== */
+
+.login-links {
+  margin-top: 16px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.login-links a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #1f4e79;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-links a:hover {
+  opacity: 0.9;
+}
+
+.footer-login {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* ===============================
+   BADGE DE NOTIFICAÇÕES
+=============================== */
+
+.btn-notificacao {
+  position: relative;
+  gap: 8px;
+}
+
+.notification-badge {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #e74c3c;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}

@@ -19,7 +19,10 @@
 
       <nav class="sidebar-nav">
         <button onclick="mostrarSecaoAluno('encomendas')">Ver encomendas</button>
-        <button onclick="mostrarSecaoAluno('notificacoes')">Ver notificações</button>
+        <button onclick="mostrarSecaoAluno('notificacoes')" class="btn btn-secondary btn-notificacao">
+  Ver notificações
+  <span id="contadorNotificacoesCard" class="notification-badge">0</span>
+</button>
         <button onclick="exportarPDFAluno()">Exportar PDF</button>
         <button onclick="logout()">Sair</button>
       </nav>

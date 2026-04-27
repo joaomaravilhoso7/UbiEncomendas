@@ -38,6 +38,8 @@ async function carregarEncomendas(nome) {
 
   const lista = document.getElementById('lista');
   lista.innerHTML = '';
+  const contadorMenu = document.getElementById('contadorNotificacoes');
+const contadorCard = document.getElementById('contadorNotificacoesCard');
 
   if (!resposta.ok) {
     lista.innerHTML = `<li class="list-item">Erro: ${encomendas.erro || 'Não foi possível carregar as encomendas.'}</li>`;
@@ -85,7 +87,16 @@ async function carregarNotificacoes(nome) {
     lista.innerHTML = `<li class="list-item">Erro: ${notificacoes.erro || 'Não foi possível carregar as notificações.'}</li>`;
     return;
   }
+if (contadorMenu) contadorMenu.textContent = notificacoes.length;
+if (contadorCard) contadorCard.textContent = notificacoes.length;
 
+if (notificacoes.length === 0) {
+  if (contadorMenu) contadorMenu.style.display = 'none';
+  if (contadorCard) contadorCard.style.display = 'none';
+} else {
+  if (contadorMenu) contadorMenu.style.display = 'inline-flex';
+  if (contadorCard) contadorCard.style.display = 'inline-flex';
+}
   if (notificacoes.length === 0) {
     lista.innerHTML = '<li class="list-item">Sem notificações.</li>';
     return;
