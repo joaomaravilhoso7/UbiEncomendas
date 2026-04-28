@@ -1,56 +1,59 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <!-- Configuração básica da página -->
+  <!-- Configuração básica -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Título que aparece no separador do browser -->
+  <!-- Título -->
   <title>UbiEncomendas</title>
 
-  <!-- Ligação ao ficheiro de estilos -->
+  <!-- CSS -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
+
   <div class="container">
 
-    <!-- ================= HERO / APRESENTAÇÃO ================= -->
+    <!-- ================= HERO ================= -->
     <div class="card hero">
-      <!-- Nome do sistema -->
+
+      <!-- LOGO -->
+      <img src="img/logo.png" alt="Logo UbiEncomendas" class="home-logo">
+
+      <!-- Nome -->
       <h1>UbiEncomendas</h1>
 
-      <!-- Descrição do projeto -->
+      <!-- Descrição -->
       <p>
         Sistema universitário de gestão de encomendas com registo,
         notificações, QR Code, validação por estafeta e acompanhamento em tempo real.
       </p>
 
-      <!-- Botão para entrar no sistema -->
-      <div class="actions" style="justify-content: center; margin-top: 25px;">
+      <!-- BOTÃO -->
+      <div class="actions hero-actions">
         <a href="login.html" class="btn">Entrar no sistema</a>
       </div>
+
     </div>
 
     <!-- ================= TIPOS DE UTILIZADOR ================= -->
     <div class="grid-3">
 
-      <!-- Administrador -->
       <div class="stat-box">
         <h3>Administrador</h3>
-        <p>Gestão</p>
+        <p>Gestão total do sistema</p>
       </div>
 
-      <!-- Aluno -->
       <div class="stat-box">
         <h3>Aluno</h3>
-        <p>Consulta</p>
+        <p>Consulta e notificações</p>
       </div>
 
-      <!-- Estafeta -->
       <div class="stat-box">
         <h3>Estafeta</h3>
-        <p>Validação</p>
+        <p>Registo e validação</p>
       </div>
 
     </div>
@@ -59,26 +62,26 @@
     <div class="card">
       <h2 class="section-title">Funcionalidades principais</h2>
 
-      <!-- Lista de funcionalidades do sistema -->
       <div class="badge-row">
-        <span class="badge">Registo de encomendas</span>
-        <span class="badge">Gestão por estados</span>
-        <span class="badge">QR Code</span>
-        <span class="badge">Scanner com câmera</span>
-        <span class="badge">Notificações</span>
-        <span class="badge">Relatórios em PDF</span>
+        <span class="badge">📦 Registo de encomendas</span>
+        <span class="badge">📊 Gestão por estados</span>
+        <span class="badge">📱 QR Code</span>
+        <span class="badge">📷 Scanner com câmera</span>
+        <span class="badge">🔔 Notificações</span>
+        <span class="badge">📄 Relatórios em PDF</span>
       </div>
 
-      <!-- Explicação adicional -->
       <p class="small">
         O sistema permite que o administrador e o estafeta registem encomendas,
-        que o aluno acompanhe o estado da sua encomenda e que o levantamento seja validado por QR Code.
+        que o aluno acompanhe o estado da sua encomenda e que o levantamento
+        seja validado por QR Code.
       </p>
     </div>
 
-    <!-- Rodapé -->
+    <!-- ================= RODAPÉ ================= -->
     <p class="footer-note">Projeto UbiEncomendas</p>
 
   </div>
+
 </body>
 </html>
