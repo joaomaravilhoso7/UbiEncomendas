@@ -2,261 +2,202 @@
    RESET E VARIÁVEIS
 =============================== */
 
-/* Remove margens e paddings padrão dos browsers */
 * {
   margin: 0;
   padding: 0;
-  box-sizing: border-box; /* facilita cálculo de tamanhos */
+  box-sizing: border-box;
 }
 
-/* Variáveis globais (cores e estilos reutilizáveis) */
 :root {
-  --bg: #f4f7fb;           /* fundo principal */
-  --bg-soft: #eef4fb;      /* fundo suave */
-  --card: #ffffff;         /* cor dos cartões */
-  --primary: #1f4e79;      /* cor principal */
-  --primary-light: #3498db;/* cor secundária */
-  --text: #1f2937;         /* texto principal */
-  --muted: #6b7280;        /* texto secundário */
-  --border: #e5e7eb;       /* bordas */
-  --success: #27ae60;      /* sucesso */
-  --warning: #f39c12;      /* aviso */
-  --danger: #e74c3c;       /* erro */
-  --purple: #8e44ad;       /* roxo */
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08); /* sombra */
-  --radius: 18px;          /* arredondamento */
+  --bg: #f4f7fb;
+  --bg-soft: #eef4fb;
+  --card: #ffffff;
+  --primary: #1f4e79;
+  --primary-light: #3498db;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --success: #27ae60;
+  --warning: #f39c12;
+  --danger: #e74c3c;
+  --purple: #8e44ad;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  --radius: 18px;
 }
 
-/* Evita scroll horizontal */
-html, body {
-  width: 100%;
-  overflow-x: hidden;
-}
-
-/* Estilo geral da página */
 body {
   font-family: Arial, sans-serif;
   background: linear-gradient(180deg, var(--bg-soft), #f8fbff);
   color: var(--text);
 }
 
-
 /* ===============================
    CONTAINERS
 =============================== */
 
-/* Container principal */
 .container {
   max-width: 1180px;
   margin: 0 auto;
   padding: 30px 20px;
 }
 
-/* Caixa central (login, etc.) */
-.center-box {
-  max-width: 470px;
-  margin: 60px auto;
+.main-content {
+  flex: 1;
+  padding: 30px;
 }
 
-
 /* ===============================
-   TEXTO
+   TEXTOS
 =============================== */
 
-/* Nome da marca */
 .brand {
-  font-size: 36px;
+  font-size: 32px;
   font-weight: bold;
   color: var(--primary);
 }
 
-/* Texto de boas-vindas */
-.welcome {
-  color: var(--muted);
-}
-
-/* Títulos */
 h1 {
-  font-size: 50px;
-  color: var(--primary);
+  font-size: 40px;
+  margin-bottom: 20px;
 }
 
 h2 {
-  font-size: 28px;
+  margin-bottom: 10px;
 }
-
-h3 {
-  font-size: 20px;
-}
-
 
 /* ===============================
    CARDS
 =============================== */
 
-/* Cartões (caixas brancas) */
 .card {
-  background: var(--card);
+  background: white;
   border-radius: var(--radius);
-  padding: 26px;
+  padding: 20px;
   box-shadow: var(--shadow);
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
-
-
-/* ===============================
-   FORMULÁRIOS
-=============================== */
-
-/* Inputs e selects */
-input,
-select,
-textarea {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-
-/* Efeito ao clicar no input */
-input:focus {
-  border-color: var(--primary-light);
-}
-
 
 /* ===============================
    BOTÕES
 =============================== */
 
-/* Botões principais */
-button,
-.btn {
-  border: none;
-  border-radius: 14px;
-  padding: 12px 18px;
+button, .btn {
   background: var(--primary-light);
   color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
-/* Efeito hover */
 button:hover {
   opacity: 0.9;
 }
 
-/* Botões de cores diferentes */
-.btn-success { background: var(--success); }
-.btn-warning { background: var(--warning); }
-.btn-danger { background: var(--danger); }
-
-
 /* ===============================
-   GRID (LAYOUT)
+   GRID
 =============================== */
 
-/* 2 colunas */
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 15px;
 }
 
-/* 3 colunas */
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
 }
 
-/* 5 colunas (dashboard) */
 .grid-5 {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
 }
-
-
-/* ===============================
-   LISTAS
-=============================== */
-
-/* Remove bullets */
-.list {
-  list-style: none;
-}
-
-/* Cada item da lista */
-.list-item {
-  background: white;
-  padding: 20px;
-  border-radius: 18px;
-  margin-bottom: 15px;
-}
-
-
-/* ===============================
-   STATUS DAS ENCOMENDAS
-=============================== */
-
-/* Base */
-.status {
-  padding: 6px 12px;
-  border-radius: 999px;
-}
-
-/* Estados */
-.status-registada { background: #eef2f7; }
-.status-disponivel { background: #dceefd; }
-.status-levantada { background: #dff7e8; }
-.status-entregue { background: #efe1f8; }
-
 
 /* ===============================
    SIDEBAR
 =============================== */
 
-/* Layout com menu lateral */
 .layout {
   display: flex;
 }
 
-/* Menu lateral */
 .sidebar {
-  width: 260px;
+  width: 250px;
   background: var(--primary);
   color: white;
   padding: 20px;
 }
 
-/* Navegação */
-.sidebar-nav a,
-.sidebar-nav button {
+.sidebar a,
+.sidebar button {
   display: block;
-  padding: 10px;
+  margin-bottom: 10px;
   color: white;
   text-decoration: none;
+  background: none;
+  border: none;
 }
 
+/* ===============================
+   LISTAS
+=============================== */
+
+.list {
+  list-style: none;
+}
+
+.list-item {
+  padding: 15px;
+  background: white;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+/* ===============================
+   STATUS
+=============================== */
+
+.status {
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.status-registada { background: #eef2f7; }
+.status-disponivel { background: #dceefd; }
+.status-levantada { background: #dff7e8; }
+.status-entregue { background: #efe1f8; }
+
+/* ===============================
+   BADGES
+=============================== */
+
+.badge {
+  background: #eaf2fb;
+  padding: 6px 10px;
+  border-radius: 999px;
+  margin-right: 5px;
+}
+
+.badge-row {
+  margin-bottom: 10px;
+}
 
 /* ===============================
    RESPONSIVO
 =============================== */
 
-/* Tablet */
 @media (max-width: 900px) {
   .layout {
-    flex-direction: column; /* passa para vertical */
+    flex-direction: column;
   }
 
   .grid-2,
   .grid-3,
   .grid-5 {
-    grid-template-columns: 1fr; /* 1 coluna */
-  }
-}
-
-/* Telemóvel */
-@media (max-width: 600px) {
-  body {
-    font-size: 16px;
+    grid-template-columns: 1fr;
   }
 
   .sidebar {
