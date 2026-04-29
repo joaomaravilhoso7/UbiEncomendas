@@ -1,10 +1,10 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-// 🔥 Usa variável de ambiente (Render) ou local
+//  Usa variável de ambiente (Render) ou local
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'ubiencomendas.db');
 
-// 🔌 Ligação à base de dados
+//  Ligação à base de dados
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('Erro ao ligar à base de dados:', err.message);
@@ -13,10 +13,10 @@ const db = new sqlite3.Database(dbPath, (err) => {
   }
 });
 
-// 🏗️ Criar tabelas automaticamente + dados iniciais
+//  Criar tabelas automaticamente + dados iniciais
 db.serialize(() => {
 
-  // 👤 Tabela utilizadores
+  //  Tabela utilizadores
   db.run(`
     CREATE TABLE IF NOT EXISTS utilizadores (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,7 +26,7 @@ db.serialize(() => {
     )
   `);
 
-  // 📦 Tabela encomendas
+  //  Tabela encomendas
   db.run(`
     CREATE TABLE IF NOT EXISTS encomendas (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,7 +45,7 @@ db.serialize(() => {
     )
   `);
 
-  // 🔔 Tabela notificações
+  //  Tabela notificações
   db.run(`
     CREATE TABLE IF NOT EXISTS notificacoes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,7 +54,7 @@ db.serialize(() => {
     )
   `);
 
-  // 👨‍💼 Utilizadores por defeito (evita duplicados)
+  //  Utilizadores por defeito (evita duplicados)
   db.run(`
   INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
   VALUES (1, 'admin', '1234', 'admin')

@@ -1,3 +1,6 @@
+// ===============================
+// IMPORTAÇÃO DE MÓDULOS
+// ===============================
 const express = require('express');
 const db = require('./database/db');
 const QRCode = require('qrcode');
@@ -5,38 +8,43 @@ const QRCode = require('qrcode');
 const app = express();
 const port = process.env.PORT || 3000;
 
-/* =========================
-   MIDDLEWARES
-========================= */
 
-// Servir ficheiros da pasta public
+// ===============================
+// MIDDLEWARE
+// ===============================
+
+// Servir ficheiros estáticos da pasta public
 app.use(express.static('public'));
 
-// Permitir receber JSON
+// Permitir receber dados em formato JSON
 app.use(express.json());
 
-/* =========================
-   FUNÇÃO AUXILIAR
-========================= */
 
-// Data e hora atual em formato português
+// ===============================
+// FUNÇÕES AUXILIARES
+// ===============================
+
+// Devolve a data e hora atual no formato português
 function agora() {
   return new Date().toLocaleString('pt-PT');
 }
 
-/* =========================
-   ENCOMENDAS
-========================= */
+
+// ===============================
+// ROTAS - ENCOMENDAS
+// ===============================
 
 // Listar todas as encomendas
 app.get('/api/encomendas', (req, res) => {
   db.all('SELECT * FROM encomendas ORDER BY id DESC', [], (err, rows) => {
     if (err) return res.status(500).json({ erro: err.message });
+
     res.json(rows);
   });
 });
 
-// Listar encomendas de um aluno
+
+// Listar encomendas de um aluno específico
 app.get('/api/encomendas/aluno/:nome', (req, res) => {
   const { nome } = req.params;
 
@@ -45,12 +53,14 @@ app.get('/api/encomendas/aluno/:nome', (req, res) => {
     [nome],
     (err, rows) => {
       if (err) return res.status(500).json({ erro: err.message });
+
       res.json(rows);
     }
   );
 });
 
-// Criar encomenda
+
+// Criar uma nova encomenda com QR Code
 app.post('/api/encomendas', async (req, res) => {
   const { descricao, aluno, tipo_entrega } = req.body;
 
@@ -102,7 +112,8 @@ app.post('/api/encomendas', async (req, res) => {
   }
 });
 
-// Atualizar estado da encomenda
+
+// Atualizar o estado de uma encomenda
 app.put('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
   const { estado } = req.body;
@@ -141,6 +152,7 @@ app.put('/api/encomendas/:id', (req, res) => {
     db.run(query, params, function (err) {
       if (err) return res.status(500).json({ erro: err.message });
 
+      // Criar notificação quando a encomenda fica disponível
       if (estado === 'Disponível para levantamento') {
         db.run(
           'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
@@ -153,21 +165,24 @@ app.put('/api/encomendas/:id', (req, res) => {
   });
 });
 
-// Apagar encomenda
+
+// Apagar uma encomenda
 app.delete('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
 
   db.run('DELETE FROM encomendas WHERE id = ?', [id], function (err) {
     if (err) return res.status(500).json({ erro: err.message });
+
     res.json({ mensagem: 'Encomenda apagada com sucesso.' });
   });
 });
 
-/* =========================
-   VALIDAÇÃO QR CODE
-========================= */
 
-// Validar QR Code
+// ===============================
+// ROTAS - QR CODE
+// ===============================
+
+// Validar uma encomenda através do QR Code
 app.post('/api/validar', (req, res) => {
   const { codigo } = req.body;
 
@@ -194,6 +209,7 @@ app.post('/api/validar', (req, res) => {
         function (erro2) {
           if (erro2) return res.status(500).json({ erro: erro2.message });
 
+          // Criar notificação após validação da encomenda
           db.run(
             'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
             [encomenda.aluno, 'A tua encomenda foi levantada com sucesso.']
@@ -215,11 +231,12 @@ app.post('/api/validar', (req, res) => {
   );
 });
 
-/* =========================
-   NOTIFICAÇÕES
-========================= */
 
-// Listar notificações do aluno
+// ===============================
+// ROTAS - NOTIFICAÇÕES
+// ===============================
+
+// Listar notificações de um aluno
 app.get('/api/notificacoes/:aluno', (req, res) => {
   const { aluno } = req.params;
 
@@ -228,16 +245,18 @@ app.get('/api/notificacoes/:aluno', (req, res) => {
     [aluno],
     (err, rows) => {
       if (err) return res.status(500).json({ erro: err.message });
+
       res.json(rows);
     }
   );
 });
 
-/* =========================
-   LOGIN
-========================= */
 
-// Login
+// ===============================
+// ROTAS - AUTENTICAÇÃO
+// ===============================
+
+// Login de utilizador
 app.post('/api/login', (req, res) => {
   const { nome, password } = req.body;
 
@@ -264,9 +283,10 @@ app.post('/api/login', (req, res) => {
   );
 });
 
-/* =========================
-   SERVIDOR
-========================= */
+
+// ===============================
+// INICIALIZAÇÃO DO SERVIDOR
+// ===============================
 
 app.listen(port, () => {
   console.log(`Servidor a correr na porta ${port}`);
