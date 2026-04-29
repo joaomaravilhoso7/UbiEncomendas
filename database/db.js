@@ -1,79 +1,113 @@
+// Importa a biblioteca SQLite
 const sqlite3 = require('sqlite3').verbose();
+
+// Permite trabalhar com caminhos de ficheiros
 const path = require('path');
 
-//  Usa variável de ambiente (Render) ou local
+
+// ===============================
+// DEFINIR CAMINHO DA BASE DE DADOS
+// ===============================
+
+// Usa variável de ambiente (ex: Render) ou cria localmente
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'ubiencomendas.db');
 
-//  Ligação à base de dados
+
+// ===============================
+// LIGAÇÃO À BASE DE DADOS
+// ===============================
+
+// Cria/abre a base de dados SQLite
 const db = new sqlite3.Database(dbPath, (err) => {
+
+  // Caso exista erro
   if (err) {
     console.error('Erro ao ligar à base de dados:', err.message);
+
   } else {
     console.log('Ligado à base de dados SQLite.');
   }
 });
 
-//  Criar tabelas automaticamente + dados iniciais
+
+// ===============================
+// CRIAÇÃO DE TABELAS
+// ===============================
+
+// Garante que as operações são executadas em sequência
 db.serialize(() => {
 
-  //  Tabela utilizadores
+  // -------- TABELA UTILIZADORES --------
   db.run(`
     CREATE TABLE IF NOT EXISTS utilizadores (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      nome TEXT,
-      password TEXT,
-      tipo TEXT
+      id INTEGER PRIMARY KEY AUTOINCREMENT, // ID único
+      nome TEXT,        // nome do utilizador
+      password TEXT,    // password
+      tipo TEXT         // tipo: admin, aluno, estafeta
     )
   `);
 
-  //  Tabela encomendas
+
+  // -------- TABELA ENCOMENDAS --------
   db.run(`
     CREATE TABLE IF NOT EXISTS encomendas (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      descricao TEXT,
-      aluno TEXT,
-      estado TEXT,
-      qr TEXT,
-      codigo_qr TEXT,
-      data_criacao TEXT,
-      data_atualizacao TEXT,
-      data_rececao TEXT,
-      data_disponivel TEXT,
-      data_levantamento TEXT,
-      data_entrega TEXT,
-      tipo_entrega TEXT
+      descricao TEXT,          // descrição da encomenda
+      aluno TEXT,              // nome do aluno
+      estado TEXT,             // estado da encomenda
+      qr TEXT,                 // imagem QR (base64)
+      codigo_qr TEXT,          // código do QR
+      data_criacao TEXT,       // data de criação
+      data_atualizacao TEXT,   // última atualização
+      data_rececao TEXT,       // data de entrada
+      data_disponivel TEXT,    // quando ficou disponível
+      data_levantamento TEXT,  // quando foi levantada
+      data_entrega TEXT,       // quando foi entregue
+      tipo_entrega TEXT        // admin ou estafeta
     )
   `);
 
-  //  Tabela notificações
+
+  // -------- TABELA NOTIFICAÇÕES --------
   db.run(`
     CREATE TABLE IF NOT EXISTS notificacoes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      aluno TEXT,
-      mensagem TEXT
+      aluno TEXT,      // aluno associado
+      mensagem TEXT    // mensagem da notificação
     )
   `);
 
-  //  Utilizadores por defeito (evita duplicados)
+
+  // ===============================
+  // UTILIZADORES INICIAIS
+  // ===============================
+
+  // Inserir admin (só cria se não existir)
   db.run(`
-  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
-  VALUES (1, 'admin', '1234', 'admin')
-`);
+    INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+    VALUES (1, 'admin', '1234', 'admin')
+  `);
 
-db.run(`
-  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
-  VALUES (2, 'antonieta', '1234', 'funcionario')
-`);
+  // Funcionário (atenção: tipo diferente)
+  db.run(`
+    INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+    VALUES (2, 'antonieta', '1234', 'funcionario')
+  `);
 
-db.run(`
-  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
-  VALUES (3, 'joao', '1234', 'aluno')
-`);
+  // Aluno
+  db.run(`
+    INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+    VALUES (3, 'joao', '1234', 'aluno')
+  `);
 
-db.run(`
-  INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
-  VALUES (4, 'estafeta1', '1234', 'estafeta')
-`);
+  // Estafeta
+  db.run(`
+    INSERT OR IGNORE INTO utilizadores (id, nome, password, tipo)
+    VALUES (4, 'estafeta1', '1234', 'estafeta')
+  `);
+
 });
 
+
+// Exporta a base de dados para usar noutros ficheiros
 module.exports = db;

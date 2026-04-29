@@ -1,47 +1,78 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+  <!-- Configuração básica da página -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Título que aparece no separador do browser -->
   <title>Painel do Aluno</title>
+
+  <!-- Ligação ao ficheiro CSS -->
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- Biblioteca jsPDF para gerar ficheiros PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 
 <body>
+
+  <!-- Layout principal com menu lateral e conteúdo -->
   <div class="layout">
 
+    <!-- Menu lateral -->
     <aside class="sidebar">
+
+      <!-- Identificação do sistema -->
       <div>
         <div class="sidebar-brand">UbiEncomendas</div>
         <div class="sidebar-subtitle">Área do Aluno</div>
       </div>
 
+      <!-- Botões de navegação -->
       <nav class="sidebar-nav">
+
+        <!-- Mostra a secção das encomendas -->
         <button onclick="mostrarSecaoAluno('encomendas')">Ver encomendas</button>
+
+        <!-- Mostra a secção das notificações -->
         <button onclick="mostrarSecaoAluno('notificacoes')" class="btn btn-secondary btn-notificacao">
-  Ver notificações
-  <span id="contadorNotificacoesCard" class="notification-badge">0</span>
-</button>
+          Ver notificações
+
+          <!-- Contador de notificações -->
+          <span id="contadorNotificacoesCard" class="notification-badge">0</span>
+        </button>
+
+        <!-- Exporta as encomendas do aluno para PDF -->
         <button onclick="exportarPDFAluno()">Exportar PDF</button>
+
+        <!-- Termina a sessão -->
         <button onclick="logout()">Sair</button>
       </nav>
 
+      <!-- Texto inferior do menu -->
       <div class="sidebar-footer">
         Consulta e acompanhamento das encomendas
       </div>
     </aside>
 
+    <!-- Conteúdo principal -->
     <main class="main-content">
+
+      <!-- Barra superior -->
       <div class="topbar">
         <div>
           <div class="brand">UbiEncomendas</div>
+
+          <!-- Mensagem de boas-vindas ao aluno -->
           <p id="boasVindas" class="welcome"></p>
         </div>
       </div>
 
+      <!-- Título da página -->
       <h1>Painel do Aluno</h1>
 
+      <!-- Funcionalidades principais -->
       <div class="badge-row">
         <span class="badge">Consulta de encomendas</span>
         <span class="badge">QR Code</span>
@@ -49,11 +80,15 @@
         <span class="badge">Notificações</span>
       </div>
 
+      <!-- Botões rápidos -->
       <div class="grid-2">
+
+        <!-- Abre a lista de encomendas -->
         <button onclick="mostrarSecaoAluno('encomendas')" class="btn">
           Ver minhas encomendas
         </button>
 
+        <!-- Abre a lista de notificações -->
         <button onclick="mostrarSecaoAluno('notificacoes')" class="btn btn-secondary">
           Ver notificações
         </button>
@@ -61,29 +96,42 @@
 
       <br>
 
+      <!-- Secção das encomendas do aluno -->
       <section id="secao-encomendas" class="anchor-offset" style="display: none;">
         <div class="card">
+
+          <!-- Título da secção -->
           <h2 class="section-title">Minhas Encomendas</h2>
 
+          <!-- Botão para gerar PDF -->
           <div class="actions">
             <button onclick="exportarPDFAluno()">
               Exportar minhas encomendas em PDF
             </button>
           </div>
 
+          <!-- Lista onde aparecem as encomendas -->
           <ul id="lista" class="list"></ul>
         </div>
       </section>
 
+      <!-- Secção das notificações -->
       <section id="secao-notificacoes" class="anchor-offset" style="display: none;">
         <div class="card">
+
+          <!-- Título da secção -->
           <h2 class="section-title">Notificações</h2>
+
+          <!-- Lista onde aparecem as notificações -->
           <ul id="notificacoesLista" class="list"></ul>
         </div>
       </section>
+
     </main>
   </div>
 
+  <!-- Script com a lógica do painel do aluno -->
   <script src="js/aluno.js"></script>
+
 </body>
 </html>

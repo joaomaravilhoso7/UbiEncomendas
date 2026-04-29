@@ -1,41 +1,64 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+  <!-- Configuração básica -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Título da página -->
   <title>Painel do Estafeta</title>
+
+  <!-- Ligação ao CSS -->
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
+
+  <!-- Layout principal com sidebar + conteúdo -->
   <div class="layout">
+
+    <!-- MENU LATERAL -->
     <aside class="sidebar">
+
+      <!-- Nome do sistema -->
       <div>
         <div class="sidebar-brand">UbiEncomendas</div>
         <div class="sidebar-subtitle">Área do Estafeta</div>
       </div>
 
+      <!-- Navegação interna -->
       <nav class="sidebar-nav">
         <a href="#registo">Registar Encomenda</a>
         <a href="#scanner">Scanner QR</a>
         <a href="#manual">Validação Manual</a>
+
+        <!-- Botão de logout -->
         <button onclick="logout()">Sair</button>
       </nav>
 
+      <!-- Rodapé do menu -->
       <div class="sidebar-footer">
         Registo e entrega direta ao aluno
       </div>
     </aside>
 
+    <!-- CONTEÚDO PRINCIPAL -->
     <main class="main-content">
+
+      <!-- Barra superior -->
       <div class="topbar">
         <div>
           <div class="brand">UbiEncomendas</div>
+
+          <!-- Mensagem de boas-vindas -->
           <p id="boasVindas" class="welcome"></p>
         </div>
       </div>
 
+      <!-- Título -->
       <h1>Painel do Estafeta</h1>
 
+      <!-- Funcionalidades -->
       <div class="badge-row">
         <span class="badge">Registo de encomendas</span>
         <span class="badge">Scanner de QR</span>
@@ -43,76 +66,108 @@
         <span class="badge">Entrega direta</span>
       </div>
 
+      <!-- ================= REGISTO ================= -->
       <section id="registo" class="anchor-offset">
         <div class="card">
           <h2 class="section-title">Registar Encomenda pelo Estafeta</h2>
 
+          <!-- Formulário de registo -->
           <form onsubmit="registarEncomendaEstafeta(event)">
+
             <div class="grid-2">
+              <!-- Descrição da encomenda -->
               <input type="text" id="descricaoEstafeta" placeholder="Descrição da encomenda" required>
+
+              <!-- Nome do aluno -->
               <input type="text" id="alunoEstafeta" placeholder="Nome do aluno" required>
             </div>
 
+            <!-- Botão -->
             <div class="actions">
               <button type="submit">Registar encomenda</button>
             </div>
+
           </form>
         </div>
       </section>
 
       <div class="grid-2">
+
+        <!-- ================= SCANNER QR ================= -->
         <section id="scanner" class="anchor-offset">
           <div class="card">
             <h2 class="section-title">Scanner com câmera</h2>
+
+            <!-- Onde aparece a câmara -->
             <div id="reader"></div>
           </div>
         </section>
 
+        <!-- ================= VALIDAÇÃO MANUAL ================= -->
         <section id="manual" class="anchor-offset">
           <div class="card">
             <h2 class="section-title">Inserir código manualmente</h2>
 
+            <!-- Input para colar código -->
             <input type="text" id="codigoQR" placeholder="Cola o código do QR">
 
+            <!-- Botão -->
             <div class="actions">
               <button onclick="validarQRManual()">Validar código</button>
             </div>
 
+            <!-- Resultado -->
             <h3 style="margin-top: 24px;">Resultado</h3>
             <div id="resultado"></div>
           </div>
         </section>
       </div>
+
     </main>
   </div>
 
+  <!-- Biblioteca para ler QR Code -->
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
   <script>
+
+    // ================= UTILIZADOR =================
+
+    // Vai buscar o utilizador guardado no navegador
     const utilizador = JSON.parse(localStorage.getItem('utilizador'));
 
+    // Proteção: só estafetas podem entrar
     if (!utilizador || utilizador.tipo !== 'estafeta') {
       window.location.href = 'login.html';
     }
 
-    document.getElementById('boasVindas').textContent = 'Bem-vindo, ' + utilizador.nome;
+    // Mostrar nome do utilizador
+    document.getElementById('boasVindas').textContent =
+      'Bem-vindo, ' + utilizador.nome;
 
+
+    // ================= LOGOUT =================
     function logout() {
-      localStorage.removeItem('utilizador');
-      window.location.href = 'login.html';
+      localStorage.removeItem('utilizador'); // apaga sessão
+      window.location.href = 'login.html';   // volta ao login
     }
 
-    async function registarEncomendaEstafeta(event) {
-      event.preventDefault();
 
+    // ================= REGISTAR ENCOMENDA =================
+    async function registarEncomendaEstafeta(event) {
+      event.preventDefault(); // evita reload da página
+
+      // Buscar valores dos inputs
       const descricao = document.getElementById('descricaoEstafeta').value.trim();
       const aluno = document.getElementById('alunoEstafeta').value.trim();
 
+      // Validação
       if (!descricao || !aluno) {
         alert('Preenche todos os campos.');
         return;
       }
 
+      // Pedido à API
       const resposta = await fetch('/api/encomendas', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -125,35 +180,40 @@
 
       const dados = await resposta.json();
 
+      // Erro
       if (!resposta.ok) {
-        alert('Erro: ' + (dados.erro || 'Não foi possível registar a encomenda.'));
+        alert('Erro: ' + (dados.erro || 'Não foi possível registar.'));
         return;
       }
 
+      // Limpar formulário
       document.getElementById('descricaoEstafeta').value = '';
       document.getElementById('alunoEstafeta').value = '';
 
-      alert('Encomenda registada com sucesso pelo estafeta.');
+      alert('Encomenda registada com sucesso.');
     }
 
+
+    // ================= VALIDAR QR =================
     async function enviarCodigo(codigo) {
+
       const resposta = await fetch('/api/validar', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ codigo })
       });
 
       const dados = await resposta.json();
       const resultado = document.getElementById('resultado');
 
+      // Erro
       if (!resposta.ok) {
         resultado.className = 'error-box';
-        resultado.textContent = 'Erro: ' + (dados.erro || 'Não foi possível validar o QR.');
+        resultado.textContent = 'Erro: ' + (dados.erro || 'Erro na validação.');
         return;
       }
 
+      // Sucesso
       resultado.className = 'result-box';
       resultado.innerHTML = `
         Encomenda validada com sucesso!<br>
@@ -165,6 +225,8 @@
       `;
     }
 
+
+    // ================= VALIDAÇÃO MANUAL =================
     async function validarQRManual() {
       const codigo = document.getElementById('codigoQR').value.trim();
 
@@ -176,24 +238,34 @@
       await enviarCodigo(codigo);
     }
 
+
+    // ================= SCANNER QR =================
     function onScanSuccess(decodedText) {
       const resultado = document.getElementById('resultado');
-      resultado.className = '';
+
       resultado.textContent = 'QR lido: ' + decodedText;
-      enviarCodigo(decodedText);
-      html5QrcodeScanner.clear();
+
+      enviarCodigo(decodedText); // envia para validar
+
+      html5QrcodeScanner.clear(); // para scanner
     }
 
-    function onScanFailure(error) {}
+    function onScanFailure(error) {
+      // erro ignorado
+    }
 
+    // Criar scanner
     let html5QrcodeScanner = new Html5QrcodeScanner(
       'reader',
       { fps: 10, qrbox: 250 },
       false
     );
 
+    // Iniciar scanner
     html5QrcodeScanner.render(onScanSuccess, onScanFailure);
 
+
+    // Auto-start do scanner
     setTimeout(() => {
       const botoes = document.querySelectorAll('button');
       botoes.forEach(btn => {
@@ -202,6 +274,7 @@
         }
       });
     }, 1000);
+
   </script>
 </body>
 </html>

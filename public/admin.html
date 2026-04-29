@@ -1,157 +1,193 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+  <!-- Configuração básica da página -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Título da página -->
   <title>Painel do Administrador</title>
 
-  //  CSS
+  <!-- Ligação ao ficheiro CSS -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-<div class="layout">
 
-  // SIDEBAR 
-  <aside class="sidebar">
-    <div>
-      <div class="sidebar-brand">UbiEncomendas</div>
-      <div class="sidebar-subtitle">Área do Admin</div>
-    </div>
+  <!-- Layout principal com menu lateral e conteúdo -->
+  <div class="layout">
 
-    <nav class="sidebar-nav">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#registar">Registar</a>
-      <a href="#scanner">Scanner QR</a>
-      <a href="#filtros">Filtros</a>
-      <a href="#historico">Histórico</a>
-
-      <button onclick="exportarPDF()">Exportar PDF</button>
-      <button onclick="logout()">Sair</button>
-    </nav>
-  </aside>
-
-
-  // CONTEÚDO 
-  <main class="main-content">
-
-    <div class="topbar">
+    <!-- Menu lateral -->
+    <aside class="sidebar">
       <div>
-        <div class="brand">UbiEncomendas</div>
-        <p id="boasVindas"></p>
-      </div>
-    </div>
-
-    <h1>Painel do Administrador</h1>
-
-
-    // DASHBOARD
-    <section id="dashboard">
-      <div class="grid-5">
-        <div class="stat-box"><h3>Total</h3><p id="totalEncomendas">0</p></div>
-        <div class="stat-box"><h3>Registadas</h3><p id="totalRegistadas">0</p></div>
-        <div class="stat-box"><h3>Disponíveis</h3><p id="totalDisponiveis">0</p></div>
-        <div class="stat-box"><h3>Levantadas</h3><p id="totalLevantadas">0</p></div>
-        <div class="stat-box"><h3>Entregues</h3><p id="totalEntregues">0</p></div>
+        <div class="sidebar-brand">UbiEncomendas</div>
+        <div class="sidebar-subtitle">Área do Admin</div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h2>Estados</h2>
-          <div class="chart-box small">
-            <canvas id="graficoEstados"></canvas>
-          </div>
-        </div>
+      <!-- Navegação do painel -->
+      <nav class="sidebar-nav">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#registar">Registar</a>
+        <a href="#scanner">Scanner QR</a>
+        <a href="#filtros">Filtros</a>
+        <a href="#historico">Histórico</a>
 
-        <div class="card">
-          <h2>Distribuição</h2>
-          <div class="chart-box small">
-            <canvas id="graficoCircularEstados"></canvas>
-          </div>
-        </div>
-      </div>
+        <!-- Exporta os dados para PDF -->
+        <button onclick="exportarPDF()">Exportar PDF</button>
 
-      <div class="card">
-        <h2>Por aluno</h2>
-        <div class="chart-box large">
-          <canvas id="graficoPorAluno"></canvas>
+        <!-- Termina a sessão -->
+        <button onclick="logout()">Sair</button>
+      </nav>
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <main class="main-content">
+
+      <!-- Barra superior -->
+      <div class="topbar">
+        <div>
+          <div class="brand">UbiEncomendas</div>
+
+          <!-- Mensagem de boas-vindas -->
+          <p id="boasVindas"></p>
         </div>
       </div>
-    </section>
 
+      <!-- Título principal -->
+      <h1>Painel do Administrador</h1>
 
-    // REGISTAR 
-    <section id="registar">
-      <div class="card">
-        <h2>Registar Encomenda</h2>
+      <!-- Dashboard com estatísticas -->
+      <section id="dashboard">
 
-        <form onsubmit="registarEncomenda(event)">
-          <input type="text" id="descricao" placeholder="Descrição" required>
-          <input type="text" id="aluno" placeholder="Aluno" required>
+        <!-- Cartões com totais -->
+        <div class="grid-5">
+          <div class="stat-box"><h3>Total</h3><p id="totalEncomendas">0</p></div>
+          <div class="stat-box"><h3>Registadas</h3><p id="totalRegistadas">0</p></div>
+          <div class="stat-box"><h3>Disponíveis</h3><p id="totalDisponiveis">0</p></div>
+          <div class="stat-box"><h3>Levantadas</h3><p id="totalLevantadas">0</p></div>
+          <div class="stat-box"><h3>Entregues</h3><p id="totalEntregues">0</p></div>
+        </div>
 
-          <select id="tipo_entrega" required>
-            <option value="">Tipo</option>
-            <option value="admin">Admin</option>
-            <option value="estafeta">Estafeta</option>
-          </select>
-
-          <button type="submit">Registar</button>
-        </form>
-      </div>
-    </section>
-
-
-    SCANNER 
-    <section id="scanner">
-      <div class="card">
-        <h2>Scanner QR</h2>
-
+        <!-- Gráficos principais -->
         <div class="grid-2">
-          <div>
-            <h3>Câmara</h3>
-            <div id="reader"></div>
+
+          <!-- Gráfico de barras dos estados -->
+          <div class="card">
+            <h2>Estados</h2>
+            <div class="chart-box small">
+              <canvas id="graficoEstados"></canvas>
+            </div>
           </div>
 
-          <div>
-            <h3>Manual</h3>
-            <input type="text" id="codigoQR" placeholder="Código QR">
-            <button onclick="validarQRManual()">Validar</button>
-            <div id="resultado"></div>
+          <!-- Gráfico circular dos estados -->
+          <div class="card">
+            <h2>Distribuição</h2>
+            <div class="chart-box small">
+              <canvas id="graficoCircularEstados"></canvas>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
+        <!-- Gráfico com encomendas por aluno -->
+        <div class="card">
+          <h2>Por aluno</h2>
+          <div class="chart-box large">
+            <canvas id="graficoPorAluno"></canvas>
+          </div>
+        </div>
+      </section>
 
-    // FILTROS 
-    <section id="filtros">
-      <div class="card">
-        <input id="pesquisaAluno" placeholder="Pesquisar aluno" oninput="aplicarFiltros()">
-        <select id="filtroEstado" onchange="aplicarFiltros()">
-          <option value="">Todos</option>
-          <option value="Registada">Registada</option>
-          <option value="Disponível para levantamento">Disponível</option>
-          <option value="Levantada">Levantada</option>
-          <option value="Entregue">Entregue</option>
-        </select>
-      </div>
-    </section>
+      <!-- Secção para registar encomendas -->
+      <section id="registar">
+        <div class="card">
+          <h2>Registar Encomenda</h2>
 
+          <!-- Formulário de registo -->
+          <form onsubmit="registarEncomenda(event)">
 
-  // HISTÓRICO 
-    <section id="historico">
-      <div class="card">
-        <ul id="lista"></ul>
-      </div>
-    </section>
+            <!-- Descrição da encomenda -->
+            <input type="text" id="descricao" placeholder="Descrição" required>
 
-  </main>
-</div>
+            <!-- Nome do aluno -->
+            <input type="text" id="aluno" placeholder="Aluno" required>
 
-// SCRIPTS NO FIM (IMPORTANTE) 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://unpkg.com/html5-qrcode"></script>
-<script src="js/admin.js"></script>
+            <!-- Tipo de entrega -->
+            <select id="tipo_entrega" required>
+              <option value="">Tipo</option>
+              <option value="admin">Admin</option>
+              <option value="estafeta">Estafeta</option>
+            </select>
+
+            <!-- Botão para registar -->
+            <button type="submit">Registar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Secção do scanner QR -->
+      <section id="scanner">
+        <div class="card">
+          <h2>Scanner QR</h2>
+
+          <div class="grid-2">
+
+            <!-- Leitura por câmara -->
+            <div>
+              <h3>Câmara</h3>
+              <div id="reader"></div>
+            </div>
+
+            <!-- Validação manual do código -->
+            <div>
+              <h3>Manual</h3>
+              <input type="text" id="codigoQR" placeholder="Código QR">
+              <button onclick="validarQRManual()">Validar</button>
+
+              <!-- Resultado da validação -->
+              <div id="resultado"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção de filtros -->
+      <section id="filtros">
+        <div class="card">
+
+          <!-- Pesquisa por nome do aluno -->
+          <input id="pesquisaAluno" placeholder="Pesquisar aluno" oninput="aplicarFiltros()">
+
+          <!-- Filtro por estado da encomenda -->
+          <select id="filtroEstado" onchange="aplicarFiltros()">
+            <option value="">Todos</option>
+            <option value="Registada">Registada</option>
+            <option value="Disponível para levantamento">Disponível</option>
+            <option value="Levantada">Levantada</option>
+            <option value="Entregue">Entregue</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Secção do histórico -->
+      <section id="historico">
+        <div class="card">
+
+          <!-- Lista onde aparecem as encomendas -->
+          <ul id="lista"></ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Biblioteca para criar gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Biblioteca para ler QR Codes -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <!-- Script principal do painel do administrador -->
+  <script src="js/admin.js"></script>
 
 </body>
 </html>

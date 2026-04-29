@@ -1,54 +1,71 @@
-
+// ===============================
 // CONTROLO DE SESSÃO
+// ===============================
 
+// Vai buscar o utilizador guardado no navegador
 const utilizador = JSON.parse(localStorage.getItem('utilizador'));
 
+// Se não existir utilizador ou se não for admin, volta para o login
 if (!utilizador || utilizador.tipo !== 'admin') {
   window.location.href = 'login.html';
 }
 
-// Mensagem de boas-vindas
+// Mostra mensagem de boas-vindas
 document.getElementById('boasVindas').textContent =
   'Bem-vindo, ' + utilizador.nome;
 
-// Logout
+// Terminar sessão
 function logout() {
   localStorage.removeItem('utilizador');
   window.location.href = 'login.html';
 }
 
 
-//  CORES DOS ESTADOS (IMPORTANTE)
+// ===============================
+// CORES DOS ESTADOS
+// ===============================
 
 const CORES = {
-  registada: '#4da3ff',     // cinzento
-  disponivel: '#ff5c5c',    // azul claro
-  levantada: '#ffa94d',     // verde claro
-  entregue: '#ffd43b'       // roxo claro
+  registada: '#4da3ff',
+  disponivel: '#ff5c5c',
+  levantada: '#ffa94d',
+  entregue: '#ffd43b'
 };
 
 
-// CLASSE CSS PARA ESTADO
+// ===============================
+// CLASSE CSS DO ESTADO
+// ===============================
 
+// Devolve a classe CSS conforme o estado da encomenda
 function classeEstado(estado) {
   if (estado === 'Registada') return 'status status-registada';
   if (estado === 'Disponível para levantamento') return 'status status-disponivel';
   if (estado === 'Levantada') return 'status status-levantada';
   if (estado === 'Entregue') return 'status status-entregue';
+
   return 'status';
 }
 
 
-//  VARIÁVEIS GLOBAIS
+// ===============================
+// VARIÁVEIS GLOBAIS
+// ===============================
 
+// Guarda todas as encomendas carregadas da base de dados
 let todasEncomendas = [];
+
+// Guardam os gráficos para poder atualizar sem duplicar
 let grafico = null;
 let graficoCircular = null;
 let graficoAluno = null;
 
 
-//  ESTATÍSTICAS
+// ===============================
+// ESTATÍSTICAS
+// ===============================
 
+// Atualiza os cartões do dashboard
 function atualizarEstatisticas(encomendas) {
   document.getElementById('totalEncomendas').textContent = encomendas.length;
 
@@ -66,8 +83,11 @@ function atualizarEstatisticas(encomendas) {
 }
 
 
-//  GRÁFICO DE BARRAS
+// ===============================
+// GRÁFICO DE BARRAS
+// ===============================
 
+// Atualiza o gráfico de barras com a quantidade por estado
 function atualizarGrafico(encomendas) {
   const registadas = encomendas.filter(e => e.estado === 'Registada').length;
   const disponiveis = encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
@@ -76,6 +96,7 @@ function atualizarGrafico(encomendas) {
 
   const ctx = document.getElementById('graficoEstados').getContext('2d');
 
+  // Remove o gráfico anterior antes de criar outro
   if (grafico) grafico.destroy();
 
   grafico = new Chart(ctx, {
@@ -85,22 +106,13 @@ function atualizarGrafico(encomendas) {
       datasets: [{
         label: 'Número de encomendas',
         data: [registadas, disponiveis, levantadas, entregues],
-
-        //  CORES CERTAS
         backgroundColor: [
           CORES.registada,
           CORES.disponivel,
           CORES.levantada,
           CORES.entregue
         ],
-
-       backgroundColor: [
-  '#4da3ff', // Registada (azul)
-  '#ff5c5c', // Disponível (vermelho)
-  '#ffa94d', // Levantada (laranja)
-  '#ffd43b'  // Entregue (amarelo)
-],
-borderWidth: 1
+        borderWidth: 1
       }]
     },
     options: {
@@ -111,8 +123,11 @@ borderWidth: 1
 }
 
 
-//  GRÁFICO CIRCULAR
+// ===============================
+// GRÁFICO CIRCULAR
+// ===============================
 
+// Atualiza o gráfico circular com a distribuição por estado
 function atualizarGraficoCircular(encomendas) {
   const registadas = encomendas.filter(e => e.estado === 'Registada').length;
   const disponiveis = encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
@@ -121,6 +136,7 @@ function atualizarGraficoCircular(encomendas) {
 
   const ctx = document.getElementById('graficoCircularEstados').getContext('2d');
 
+  // Remove o gráfico anterior antes de criar outro
   if (graficoCircular) graficoCircular.destroy();
 
   graficoCircular = new Chart(ctx, {
@@ -129,15 +145,13 @@ function atualizarGraficoCircular(encomendas) {
       labels: ['Registadas', 'Disponíveis', 'Levantadas', 'Entregues'],
       datasets: [{
         data: [registadas, disponiveis, levantadas, entregues],
-
-        //  CORES CERTAS
         backgroundColor: [
-  '#4da3ff', // Registada (azul)
-  '#ff5c5c', // Disponível (vermelho)
-  '#ffa94d', // Levantada (laranja)
-  '#ffd43b'  // Entregue (amarelo)
-],
-borderWidth: 1
+          CORES.registada,
+          CORES.disponivel,
+          CORES.levantada,
+          CORES.entregue
+        ],
+        borderWidth: 1
       }]
     },
     options: {
@@ -148,8 +162,11 @@ borderWidth: 1
 }
 
 
-//  LISTA DE ENCOMENDAS
+// ===============================
+// LISTA DE ENCOMENDAS
+// ===============================
 
+// Mostra as encomendas no histórico
 function renderizarLista(encomendas) {
   const lista = document.getElementById('lista');
   lista.innerHTML = '';
@@ -166,13 +183,14 @@ function renderizarLista(encomendas) {
     item.innerHTML = `
       <strong>${e.descricao}</strong><br>
       Aluno: ${e.aluno}<br>
+
       <span class="${classeEstado(e.estado)}">${e.estado}</span>
 
       <div class="meta">
         Entrada: ${e.data_rececao || '-'}
       </div>
 
-      ${e.qr ? `<img class="qr-img" src="${e.qr}">` : ''}
+      ${e.qr ? `<img class="qr-img" src="${e.qr}" alt="QR Code">` : ''}
 
       <div class="actions">
         <button onclick="mudarEstado(${e.id}, 'Disponível para levantamento')">Disponível</button>
@@ -187,7 +205,11 @@ function renderizarLista(encomendas) {
 }
 
 
-//  CARREGAR ENCOMENDAS
+// ===============================
+// CARREGAR ENCOMENDAS
+// ===============================
+
+// Vai buscar todas as encomendas à API
 async function carregarEncomendas() {
   const resposta = await fetch('/api/encomendas');
   todasEncomendas = await resposta.json();
@@ -198,8 +220,12 @@ async function carregarEncomendas() {
   renderizarLista(todasEncomendas);
 }
 
-//  REGISTAR ENCOMENDA
 
+// ===============================
+// REGISTAR ENCOMENDA
+// ===============================
+
+// Regista uma nova encomenda
 async function registarEncomenda(event) {
   event.preventDefault();
 
@@ -220,12 +246,16 @@ async function registarEncomenda(event) {
     return;
   }
 
+  // Atualiza a lista e os gráficos
   carregarEncomendas();
 }
 
 
-//  MUDAR ESTADO
+// ===============================
+// MUDAR ESTADO
+// ===============================
 
+// Atualiza o estado de uma encomenda
 async function mudarEstado(id, estado) {
   await fetch(`/api/encomendas/${id}`, {
     method: 'PUT',
@@ -237,8 +267,11 @@ async function mudarEstado(id, estado) {
 }
 
 
-//  APAGAR
+// ===============================
+// APAGAR ENCOMENDA
+// ===============================
 
+// Apaga uma encomenda
 async function apagarEncomenda(id) {
   await fetch(`/api/encomendas/${id}`, {
     method: 'DELETE'
@@ -248,6 +281,9 @@ async function apagarEncomenda(id) {
 }
 
 
-//  INICIAR
+// ===============================
+// INICIALIZAÇÃO
+// ===============================
 
+// Carrega os dados quando a página abre
 carregarEncomendas();
