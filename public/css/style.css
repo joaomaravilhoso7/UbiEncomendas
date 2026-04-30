@@ -764,3 +764,27 @@ table th {
 .btn-apagar {
   background: #e74c3c;
 }
+#reader {
+  width: 100%;
+  min-height: 260px;
+  border: 2px dashed #bfdbfe;
+  border-radius: 18px;
+  background: white;
+  padding: 12px;
+}
+
+.btn-disponivel {
+  background: #3498db;
+}
+
+.btn-levantada {
+  background: #27ae60;
+}
+
+.btn-entregue {
+  background: #8e44ad;
+}
+
+.btn-apagar {
+  background: #e74c3c;
+}

@@ -2,28 +2,27 @@
 // CONTROLO DE SESSÃO
 // ===============================
 
-// Vai buscar o utilizador guardado no navegador
 const utilizador = JSON.parse(localStorage.getItem('utilizador'));
 
-// Se não existir utilizador ou se não for admin, volta para o login
 if (!utilizador || utilizador.tipo !== 'admin') {
   window.location.href = 'login.html';
 }
 
-// Mostra mensagem de boas-vindas
-document.getElementById('boasVindas').textContent =
-  'Bem-vindo, ' + utilizador.nome;
+document.getElementById('boasVindas').textContent = 'Bem-vindo, ' + utilizador.nome;
 
-// Terminar sessão
 function logout() {
   localStorage.removeItem('utilizador');
   window.location.href = 'login.html';
 }
 
+// ===============================
+// VARIÁVEIS GLOBAIS
+// ===============================
 
-// ===============================
-// CORES DOS ESTADOS
-// ===============================
+let todasEncomendas = [];
+let grafico = null;
+let graficoCircular = null;
+let scannerQR = null;
 
 const CORES = {
   registada: '#e74c3c',
@@ -32,71 +31,40 @@ const CORES = {
   entregue: '#8e44ad'
 };
 
-
 // ===============================
-// CLASSE CSS DO ESTADO
+// ESTADOS
 // ===============================
 
-// Devolve a classe CSS conforme o estado da encomenda
 function classeEstado(estado) {
   if (estado === 'Registada') return 'status status-registada';
   if (estado === 'Disponível para levantamento') return 'status status-disponivel';
   if (estado === 'Levantada') return 'status status-levantada';
   if (estado === 'Entregue') return 'status status-entregue';
-
   return 'status';
 }
-
-
-// ===============================
-// VARIÁVEIS GLOBAIS
-// ===============================
-
-// Guarda todas as encomendas carregadas da base de dados
-let todasEncomendas = [];
-
-// Guardam os gráficos para poder atualizar sem duplicar
-let grafico = null;
-let graficoCircular = null;
-let graficoAluno = null;
-
 
 // ===============================
 // ESTATÍSTICAS
 // ===============================
 
-// Atualiza os cartões do dashboard
 function atualizarEstatisticas(encomendas) {
   document.getElementById('totalEncomendas').textContent = encomendas.length;
-
   document.getElementById('totalRegistadas').textContent =
     encomendas.filter(e => e.estado === 'Registada').length;
-
   document.getElementById('totalDisponiveis').textContent =
     encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
-
   document.getElementById('totalLevantadas').textContent =
     encomendas.filter(e => e.estado === 'Levantada').length;
-
   document.getElementById('totalEntregues').textContent =
     encomendas.filter(e => e.estado === 'Entregue').length;
 }
 
-
-// ===============================
-// GRÁFICO DE BARRAS
-// ===============================
-
-// Atualiza o gráfico de barras com a quantidade por estado
 function atualizarGrafico(encomendas) {
-  const registadas = encomendas.filter(e => e.estado === 'Registada').length;
-  const disponiveis = encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
-  const levantadas = encomendas.filter(e => e.estado === 'Levantada').length;
-  const entregues = encomendas.filter(e => e.estado === 'Entregue').length;
+  const canvas = document.getElementById('graficoEstados');
+  if (!canvas) return;
 
-  const ctx = document.getElementById('graficoEstados').getContext('2d');
+  const ctx = canvas.getContext('2d');
 
-  // Remove o gráfico anterior antes de criar outro
   if (grafico) grafico.destroy();
 
   grafico = new Chart(ctx, {
@@ -105,14 +73,18 @@ function atualizarGrafico(encomendas) {
       labels: ['Registadas', 'Disponíveis', 'Levantadas', 'Entregues'],
       datasets: [{
         label: 'Número de encomendas',
-        data: [registadas, disponiveis, levantadas, entregues],
+        data: [
+          encomendas.filter(e => e.estado === 'Registada').length,
+          encomendas.filter(e => e.estado === 'Disponível para levantamento').length,
+          encomendas.filter(e => e.estado === 'Levantada').length,
+          encomendas.filter(e => e.estado === 'Entregue').length
+        ],
         backgroundColor: [
           CORES.registada,
           CORES.disponivel,
           CORES.levantada,
           CORES.entregue
-        ],
-        borderWidth: 1
+        ]
       }]
     },
     options: {
@@ -122,21 +94,12 @@ function atualizarGrafico(encomendas) {
   });
 }
 
-
-// ===============================
-// GRÁFICO CIRCULAR
-// ===============================
-
-// Atualiza o gráfico circular com a distribuição por estado
 function atualizarGraficoCircular(encomendas) {
-  const registadas = encomendas.filter(e => e.estado === 'Registada').length;
-  const disponiveis = encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
-  const levantadas = encomendas.filter(e => e.estado === 'Levantada').length;
-  const entregues = encomendas.filter(e => e.estado === 'Entregue').length;
+  const canvas = document.getElementById('graficoCircularEstados');
+  if (!canvas) return;
 
-  const ctx = document.getElementById('graficoCircularEstados').getContext('2d');
+  const ctx = canvas.getContext('2d');
 
-  // Remove o gráfico anterior antes de criar outro
   if (graficoCircular) graficoCircular.destroy();
 
   graficoCircular = new Chart(ctx, {
@@ -144,14 +107,18 @@ function atualizarGraficoCircular(encomendas) {
     data: {
       labels: ['Registadas', 'Disponíveis', 'Levantadas', 'Entregues'],
       datasets: [{
-        data: [registadas, disponiveis, levantadas, entregues],
+        data: [
+          encomendas.filter(e => e.estado === 'Registada').length,
+          encomendas.filter(e => e.estado === 'Disponível para levantamento').length,
+          encomendas.filter(e => e.estado === 'Levantada').length,
+          encomendas.filter(e => e.estado === 'Entregue').length
+        ],
         backgroundColor: [
           CORES.registada,
           CORES.disponivel,
           CORES.levantada,
           CORES.entregue
-        ],
-        borderWidth: 1
+        ]
       }]
     },
     options: {
@@ -161,12 +128,10 @@ function atualizarGraficoCircular(encomendas) {
   });
 }
 
-
 // ===============================
-// LISTA DE ENCOMENDAS
+// LISTAR ENCOMENDAS
 // ===============================
 
-// Mostra as encomendas no histórico
 function renderizarLista(encomendas) {
   const lista = document.getElementById('lista');
   lista.innerHTML = '';
@@ -181,89 +146,81 @@ function renderizarLista(encomendas) {
     item.className = 'list-item';
 
     item.innerHTML = `
-      <strong>${e.descricao}</strong><br>
+      <strong>${e.descricao}</strong>
       Aluno: ${e.aluno}<br>
 
       <span class="${classeEstado(e.estado)}">${e.estado}</span>
 
       <div class="meta">
-        Entrada: ${e.data_rececao || '-'}
+        Entrada: ${e.data_rececao || '-'}<br>
+        Disponível: ${e.data_disponivel || 'Ainda não disponível'}<br>
+        Levantamento: ${e.data_levantamento || 'Ainda não levantada'}<br>
+        Entrega: ${e.data_entrega || 'Ainda não entregue'}
       </div>
 
       ${e.qr ? `<img class="qr-img" src="${e.qr}" alt="QR Code">` : ''}
 
       <div class="actions">
-  <button class="btn-disponivel" onclick="mudarEstado(${e.id}, 'Disponível para levantamento')">Disponível</button>
-  <button class="btn-levantada" onclick="mudarEstado(${e.id}, 'Levantada')">Levantada</button>
-  <button class="btn-entregue" onclick="mudarEstado(${e.id}, 'Entregue')">Entregue</button>
-  <button class="btn-apagar" onclick="apagarEncomenda(${e.id})">Apagar</button>
-</div>
+        <button class="btn-disponivel" onclick="mudarEstado(${e.id}, 'Disponível para levantamento')">Disponível</button>
+        <button class="btn-levantada" onclick="mudarEstado(${e.id}, 'Levantada')">Levantada</button>
+        <button class="btn-entregue" onclick="mudarEstado(${e.id}, 'Entregue')">Entregue</button>
+        <button class="btn-apagar" onclick="apagarEncomenda(${e.id})">Apagar</button>
+      </div>
     `;
 
     lista.appendChild(item);
   });
 }
 
-
-// ===============================
-// CARREGAR ENCOMENDAS
-// ===============================
-
-// Vai buscar todas as encomendas à API
 async function carregarEncomendas() {
   const resposta = await fetch('/api/encomendas');
   todasEncomendas = await resposta.json();
 
-  atualizarEstatisticas(todasEncomendas);
-  atualizarGrafico(todasEncomendas);
-  atualizarGraficoCircular(todasEncomendas);
-  renderizarLista(todasEncomendas);
+  aplicarFiltros();
 }
-
 
 // ===============================
 // REGISTAR ENCOMENDA
 // ===============================
 
-// Regista uma nova encomenda
 async function registarEncomenda(event) {
   event.preventDefault();
 
-  const descricao = document.getElementById('descricao').value;
-  const aluno = document.getElementById('aluno').value;
+  const descricao = document.getElementById('descricao').value.trim();
+  const aluno = document.getElementById('aluno').value.trim();
   const tipo_entrega = document.getElementById('tipo_entrega').value;
+
+  if (!descricao || !aluno || !tipo_entrega) {
+    alert('Preenche todos os campos.');
+    return;
+  }
 
   const resposta = await fetch('/api/encomendas', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ descricao, aluno, tipo_entrega })
   });
 
+  const dados = await resposta.json();
+
   if (!resposta.ok) {
-  alert('Erro ao registar');
-  return;
+    alert('Erro: ' + (dados.erro || 'Não foi possível registar.'));
+    return;
+  }
+
+  alert('Encomenda registada com sucesso.');
+
+  document.getElementById('descricao').value = '';
+  document.getElementById('aluno').value = '';
+  document.getElementById('tipo_entrega').selectedIndex = 0;
+
+  await carregarEncomendas();
 }
 
-// Mostrar aviso de sucesso
-alert('Encomenda registada com sucesso.');
-
-// Limpar formulário
-document.getElementById('descricao').value = '';
-document.getElementById('aluno').value = '';
-document.getElementById('tipo_entrega').selectedIndex = 0;
-
-// Atualiza a lista e os gráficos
-carregarEncomendas();
-}
-
-
 // ===============================
-// MUDAR ESTADO
+// ALTERAR/APAGAR
 // ===============================
 
-// Atualiza o estado de uma encomenda
 async function mudarEstado(id, estado) {
   await fetch(`/api/encomendas/${id}`, {
     method: 'PUT',
@@ -271,37 +228,36 @@ async function mudarEstado(id, estado) {
     body: JSON.stringify({ estado })
   });
 
-  carregarEncomendas();
+  await carregarEncomendas();
 }
 
-
-// ===============================
-// APAGAR ENCOMENDA
-// ===============================
-
-// Apaga uma encomenda
 async function apagarEncomenda(id) {
+  if (!confirm('Tens a certeza que queres apagar esta encomenda?')) return;
+
   await fetch(`/api/encomendas/${id}`, {
     method: 'DELETE'
   });
 
-  carregarEncomendas();
+  await carregarEncomendas();
 }
 
-// ======= esta função ajuda a filtrar e a desenhar a lista 
+// ===============================
+// FILTROS
+// ===============================
+
 function aplicarFiltros() {
-  const pesquisa = document.getElementById('pesquisaAluno').value.toLowerCase();
-  const estado = document.getElementById('filtroEstado').value;
+  const pesquisa = document.getElementById('pesquisaAluno')?.value.toLowerCase().trim() || '';
+  const estado = document.getElementById('filtroEstado')?.value || 'Todos';
 
-  let filtradas = todasEncomendas;
+  let filtradas = [...todasEncomendas];
 
-  if (pesquisa) {
+  if (pesquisa !== '') {
     filtradas = filtradas.filter(e =>
-      e.aluno.toLowerCase().includes(pesquisa)
+      (e.aluno || '').toLowerCase().includes(pesquisa)
     );
   }
 
-  <option value="Todos">Todos</option> {
+  if (estado !== 'Todos') {
     filtradas = filtradas.filter(e => e.estado === estado);
   }
 
@@ -310,47 +266,15 @@ function aplicarFiltros() {
   atualizarGrafico(filtradas);
   atualizarGraficoCircular(filtradas);
 }
-// ===============================
-// SCANNER QR COM CÂMARA
-// ===============================
-
-function iniciarScannerQR() {
-  const reader = document.getElementById('reader');
-
-  if (!reader) return;
-
-  const scanner = new Html5QrcodeScanner(
-    'reader',
-    {
-      fps: 10,
-      qrbox: {
-        width: 250,
-        height: 250
-      }
-    },
-    false
-  );
-
-  scanner.render(
-    async (codigo) => {
-      await validarCodigoQR(codigo);
-    },
-    (erro) => {
-      // Erros normais de leitura são ignorados para não encher a consola
-    }
-  );
-}
 
 // ===============================
-// VALIDAR CÓDIGO QR
+// QR CODE
 // ===============================
 
 async function validarCodigoQR(codigo) {
   const resposta = await fetch('/api/validar', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ codigo })
   });
 
@@ -366,10 +290,9 @@ async function validarCodigoQR(codigo) {
   resultado.className = 'result-box';
   resultado.textContent = dados.mensagem || 'Encomenda validada com sucesso.';
 
-  carregarEncomendas();
+  await carregarEncomendas();
 }
 
-// Validação manual
 async function validarQRManual() {
   const codigo = document.getElementById('codigoQR').value.trim();
 
@@ -379,8 +302,61 @@ async function validarQRManual() {
   }
 
   await validarCodigoQR(codigo);
-
   document.getElementById('codigoQR').value = '';
 }
+
+function iniciarScannerQR() {
+  const reader = document.getElementById('reader');
+  if (!reader) return;
+
+  if (typeof Html5Qrcode === 'undefined') {
+    reader.innerHTML = 'Erro: biblioteca do scanner não carregou.';
+    return;
+  }
+
+  scannerQR = new Html5Qrcode('reader');
+
+  Html5Qrcode.getCameras()
+    .then(cameras => {
+      if (!cameras || cameras.length === 0) {
+        reader.innerHTML = 'Nenhuma câmara encontrada.';
+        return;
+      }
+
+      let cameraId = cameras[0].id;
+
+      const cameraTraseira = cameras.find(camera =>
+        camera.label.toLowerCase().includes('back') ||
+        camera.label.toLowerCase().includes('rear') ||
+        camera.label.toLowerCase().includes('traseira')
+      );
+
+      if (cameraTraseira) {
+        cameraId = cameraTraseira.id;
+      }
+
+      scannerQR.start(
+        cameraId,
+        {
+          fps: 10,
+          qrbox: { width: 220, height: 220 }
+        },
+        async (decodedText) => {
+          await validarCodigoQR(decodedText);
+          await scannerQR.stop();
+        }
+      ).catch(() => {
+        reader.innerHTML = 'Não foi possível iniciar a câmara. Verifica as permissões.';
+      });
+    })
+    .catch(() => {
+      reader.innerHTML = 'Permissão da câmara negada ou indisponível.';
+    });
+}
+
+// ===============================
+// INICIALIZAÇÃO
+// ===============================
+
 iniciarScannerQR();
 carregarEncomendas();
