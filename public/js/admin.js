@@ -26,10 +26,10 @@ function logout() {
 // ===============================
 
 const CORES = {
-  registada: '#4da3ff',
-  disponivel: '#ff5c5c',
-  levantada: '#ffa94d',
-  entregue: '#ffd43b'
+  registada: '#e74c3c',
+  disponivel: '#3498db',
+  levantada: '#27ae60',
+  entregue: '#8e44ad'
 };
 
 
@@ -288,10 +288,99 @@ async function apagarEncomenda(id) {
   carregarEncomendas();
 }
 
+// ======= esta função ajuda a filtrar e a desenhar a lista 
+function aplicarFiltros() {
+  const pesquisa = document.getElementById('pesquisaAluno').value.toLowerCase();
+  const estado = document.getElementById('filtroEstado').value;
+
+  let filtradas = todasEncomendas;
+
+  if (pesquisa) {
+    filtradas = filtradas.filter(e =>
+      e.aluno.toLowerCase().includes(pesquisa)
+    );
+  }
+
+  <option value="Todos">Todos</option> {
+    filtradas = filtradas.filter(e => e.estado === estado);
+  }
+
+  renderizarLista(filtradas);
+  atualizarEstatisticas(filtradas);
+  atualizarGrafico(filtradas);
+  atualizarGraficoCircular(filtradas);
+}
+// ===============================
+// SCANNER QR COM CÂMARA
+// ===============================
+
+function iniciarScannerQR() {
+  const reader = document.getElementById('reader');
+
+  if (!reader) return;
+
+  const scanner = new Html5QrcodeScanner(
+    'reader',
+    {
+      fps: 10,
+      qrbox: {
+        width: 250,
+        height: 250
+      }
+    },
+    false
+  );
+
+  scanner.render(
+    async (codigo) => {
+      await validarCodigoQR(codigo);
+    },
+    (erro) => {
+      // Erros normais de leitura são ignorados para não encher a consola
+    }
+  );
+}
 
 // ===============================
-// INICIALIZAÇÃO
+// VALIDAR CÓDIGO QR
 // ===============================
 
-// Carrega os dados quando a página abre
+async function validarCodigoQR(codigo) {
+  const resposta = await fetch('/api/validar', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ codigo })
+  });
+
+  const dados = await resposta.json();
+  const resultado = document.getElementById('resultado');
+
+  if (!resposta.ok) {
+    resultado.className = 'error-box';
+    resultado.textContent = dados.erro || 'Erro ao validar QR Code.';
+    return;
+  }
+
+  resultado.className = 'result-box';
+  resultado.textContent = dados.mensagem || 'Encomenda validada com sucesso.';
+
+  carregarEncomendas();
+}
+
+// Validação manual
+async function validarQRManual() {
+  const codigo = document.getElementById('codigoQR').value.trim();
+
+  if (!codigo) {
+    alert('Insere o código QR.');
+    return;
+  }
+
+  await validarCodigoQR(codigo);
+
+  document.getElementById('codigoQR').value = '';
+}
+iniciarScannerQR();
 carregarEncomendas();
