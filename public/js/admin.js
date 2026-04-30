@@ -146,9 +146,9 @@ function renderizarLista(encomendas) {
     item.className = 'list-item';
 
     item.innerHTML = `
-      <strong>${e.descricao}</strong>
-      Aluno: ${e.aluno}<br>
-Número do aluno: ${e.numero_aluno || '-'}<br>
+  <strong>${e.descricao}</strong><br>
+  Aluno: ${e.aluno}<br>
+  Número do aluno: ${e.numero_aluno || '-'}<br>
 
       <span class="${classeEstado(e.estado)}">${e.estado}</span>
 
@@ -188,8 +188,9 @@ async function registarEncomenda(event) {
   event.preventDefault();
 
   const descricao = document.getElementById('descricao').value.trim();
-  const numero_aluno = document.getElementById('numero_aluno').value.trim();
-  const tipo_entrega = document.getElementById('tipo_entrega').value;
+const aluno = document.getElementById('aluno').value.trim();
+const numero_aluno = document.getElementById('numero_aluno').value.trim();
+const tipo_entrega = document.getElementById('tipo_entrega').value;
 
   if (!descricao || !aluno || !tipo_entrega) {
     alert('Preenche todos os campos.');
@@ -199,8 +200,12 @@ async function registarEncomenda(event) {
   const resposta = await fetch('/api/encomendas', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ descricao, aluno, numero_aluno, tipo_entrega })
-  });
+    body: JSON.stringify({
+  descricao,
+  aluno,
+  numero_aluno,
+  tipo_entrega
+})
 
   const dados = await resposta.json();
 
