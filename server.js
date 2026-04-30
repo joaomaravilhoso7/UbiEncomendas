@@ -152,14 +152,27 @@ app.put('/api/encomendas/:id', (req, res) => {
     db.run(query, params, function (err) {
       if (err) return res.status(500).json({ erro: err.message });
 
-      // Criar notificação quando a encomenda fica disponível
-      if (estado === 'Disponível para levantamento') {
-        db.run(
-          'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
-          [encomenda.aluno, 'A tua encomenda está disponível para levantamento.']
-        );
-      }
+     // Criar notificações conforme o novo estado
+if (estado === 'Disponível para levantamento') {
+  db.run(
+    'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
+    [encomenda.aluno, 'A tua encomenda está disponível para levantamento.']
+  );
+}
 
+if (estado === 'Levantada') {
+  db.run(
+    'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
+    [encomenda.aluno, 'A tua encomenda foi levantada com sucesso.']
+  );
+}
+
+if (estado === 'Entregue') {
+  db.run(
+    'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
+    [encomenda.aluno, 'A tua encomenda foi entregue com sucesso.']
+  );
+}
       res.json({ mensagem: 'Estado atualizado com sucesso.' });
     });
   });
