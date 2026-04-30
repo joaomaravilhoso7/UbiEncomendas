@@ -193,11 +193,11 @@ function renderizarLista(encomendas) {
       ${e.qr ? `<img class="qr-img" src="${e.qr}" alt="QR Code">` : ''}
 
       <div class="actions">
-        <button onclick="mudarEstado(${e.id}, 'Disponível para levantamento')">Disponível</button>
-        <button onclick="mudarEstado(${e.id}, 'Levantada')">Levantada</button>
-        <button onclick="mudarEstado(${e.id}, 'Entregue')">Entregue</button>
-        <button onclick="apagarEncomenda(${e.id})">Apagar</button>
-      </div>
+  <button class="btn-disponivel" onclick="mudarEstado(${e.id}, 'Disponível para levantamento')">Disponível</button>
+  <button class="btn-levantada" onclick="mudarEstado(${e.id}, 'Levantada')">Levantada</button>
+  <button class="btn-entregue" onclick="mudarEstado(${e.id}, 'Entregue')">Entregue</button>
+  <button class="btn-apagar" onclick="apagarEncomenda(${e.id})">Apagar</button>
+</div>
     `;
 
     lista.appendChild(item);
@@ -242,12 +242,20 @@ async function registarEncomenda(event) {
   });
 
   if (!resposta.ok) {
-    alert('Erro ao registar');
-    return;
-  }
+  alert('Erro ao registar');
+  return;
+}
 
-  // Atualiza a lista e os gráficos
-  carregarEncomendas();
+// Mostrar aviso de sucesso
+alert('Encomenda registada com sucesso.');
+
+// Limpar formulário
+document.getElementById('descricao').value = '';
+document.getElementById('aluno').value = '';
+document.getElementById('tipo_entrega').selectedIndex = 0;
+
+// Atualiza a lista e os gráficos
+carregarEncomendas();
 }
 
 

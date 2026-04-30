@@ -453,35 +453,30 @@ button:hover,
    STATUS DAS ENCOMENDAS
 =============================== */
 
-/* Estilo base do estado */
 .status {
   display: inline-block;
-  padding: 6px 12px;
+  padding: 7px 12px;
   border-radius: 999px;
-  font-weight: 700;
   font-size: 13px;
+  font-weight: 800;
   margin: 8px 0;
 }
 
-/* Estado registada */
 .status-registada {
   background: #eef2f7;
   color: #334155;
 }
 
-/* Estado disponível */
 .status-disponivel {
   background: #dceefd;
   color: #1d4f91;
 }
 
-/* Estado levantada */
 .status-levantada {
   background: #dff7e8;
   color: #17653b;
 }
 
-/* Estado entregue */
 .status-entregue {
   background: #efe1f8;
   color: #6e3190;
@@ -753,4 +748,19 @@ table th {
     overflow-x: auto;
     white-space: nowrap;
   }
+}
+.btn-disponivel {
+  background: #3498db;
+}
+
+.btn-levantada {
+  background: #27ae60;
+}
+
+.btn-entregue {
+  background: #8e44ad;
+}
+
+.btn-apagar {
+  background: #e74c3c;
 }
