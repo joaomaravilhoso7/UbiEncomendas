@@ -8,7 +8,7 @@
   <!-- Título da página -->
   <title>Painel do Administrador</title>
 
-  <!-- Ligação ao ficheiro CSS -->
+  <!-- Ficheiro de estilos -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -17,14 +17,14 @@
   <!-- Layout principal com menu lateral e conteúdo -->
   <div class="layout">
 
-    <!-- Menu lateral -->
+    <!-- ================= MENU LATERAL ================= -->
     <aside class="sidebar">
       <div>
         <div class="sidebar-brand">UbiEncomendas</div>
         <div class="sidebar-subtitle">Área do Admin</div>
       </div>
 
-      <!-- Navegação do painel -->
+      <!-- Navegação interna do painel -->
       <nav class="sidebar-nav">
         <a href="#dashboard">Dashboard</a>
         <a href="#registar">Registar</a>
@@ -32,46 +32,60 @@
         <a href="#filtros">Filtros</a>
         <a href="#historico">Histórico</a>
 
-        <!-- Exporta os dados para PDF -->
         <button onclick="exportarPDF()">Exportar PDF</button>
-
-        <!-- Termina a sessão -->
         <button onclick="logout()">Sair</button>
       </nav>
     </aside>
 
-    <!-- Conteúdo principal -->
+    <!-- ================= CONTEÚDO PRINCIPAL ================= -->
     <main class="main-content">
 
       <!-- Barra superior -->
       <div class="topbar">
         <div>
           <div class="brand">UbiEncomendas</div>
-
-          <!-- Mensagem de boas-vindas -->
-          <p id="boasVindas"></p>
+          <p id="boasVindas" class="welcome"></p>
         </div>
       </div>
 
       <!-- Título principal -->
       <h1>Painel do Administrador</h1>
 
-      <!-- Dashboard com estatísticas -->
-      <section id="dashboard">
+      <!-- ================= DASHBOARD ================= -->
+      <section id="dashboard" class="anchor-offset">
 
-        <!-- Cartões com totais -->
+        <!-- Cartões de estatísticas -->
         <div class="grid-5">
-          <div class="stat-box"><h3>Total</h3><p id="totalEncomendas">0</p></div>
-          <div class="stat-box"><h3>Registadas</h3><p id="totalRegistadas">0</p></div>
-          <div class="stat-box"><h3>Disponíveis</h3><p id="totalDisponiveis">0</p></div>
-          <div class="stat-box"><h3>Levantadas</h3><p id="totalLevantadas">0</p></div>
-          <div class="stat-box"><h3>Entregues</h3><p id="totalEntregues">0</p></div>
+          <div class="stat-box">
+            <h3>Total</h3>
+            <p id="totalEncomendas">0</p>
+          </div>
+
+          <div class="stat-box">
+            <h3>Registadas</h3>
+            <p id="totalRegistadas">0</p>
+          </div>
+
+          <div class="stat-box">
+            <h3>Disponíveis</h3>
+            <p id="totalDisponiveis">0</p>
+          </div>
+
+          <div class="stat-box">
+            <h3>Levantadas</h3>
+            <p id="totalLevantadas">0</p>
+          </div>
+
+          <div class="stat-box">
+            <h3>Entregues</h3>
+            <p id="totalEntregues">0</p>
+          </div>
         </div>
 
-        <!-- Gráficos principais -->
+        <!-- Gráficos -->
         <div class="grid-2">
 
-          <!-- Gráfico de barras dos estados -->
+          <!-- Gráfico de barras -->
           <div class="card">
             <h2>Estados</h2>
             <div class="chart-box small">
@@ -79,7 +93,7 @@
             </div>
           </div>
 
-          <!-- Gráfico circular dos estados -->
+          <!-- Gráfico circular -->
           <div class="card">
             <h2>Distribuição</h2>
             <div class="chart-box small">
@@ -88,7 +102,7 @@
           </div>
         </div>
 
-        <!-- Gráfico com encomendas por aluno -->
+        <!-- Gráfico por aluno -->
         <div class="card">
           <h2>Por aluno</h2>
           <div class="chart-box large">
@@ -97,8 +111,8 @@
         </div>
       </section>
 
-      <!-- Secção para registar encomendas -->
-      <section id="registar">
+      <!-- ================= REGISTAR ENCOMENDA ================= -->
+      <section id="registar" class="anchor-offset">
         <div class="card">
           <h2>Registar Encomenda</h2>
 
@@ -106,17 +120,35 @@
           <form onsubmit="registarEncomenda(event)">
 
             <!-- Descrição da encomenda -->
-            <input type="text" id="descricao" placeholder="Descrição" required>
+            <input
+              type="text"
+              id="descricao"
+              placeholder="Descrição"
+              required
+            >
 
-<input type="text" id="aluno" placeholder="Aluno" required>
+            <!-- Nome do aluno -->
+            <input
+              type="text"
+              id="aluno"
+              placeholder="Aluno"
+              required
+            >
 
-<input type="text" id="numero_aluno" placeholder="Número do aluno" required>
+            <!-- Número do aluno -->
+            <input
+              type="text"
+              id="numero_aluno"
+              placeholder="Número do aluno"
+              required
+            >
 
-<select id="tipo_entrega" required>
-  <option value="">Tipo</option>
-  <option value="admin">Admin</option>
-  <option value="estafeta">Estafeta</option>
-</select>
+            <!-- Tipo de entrega -->
+            <select id="tipo_entrega" required>
+              <option value="">Tipo</option>
+              <option value="admin">Admin</option>
+              <option value="estafeta">Estafeta</option>
+            </select>
 
             <!-- Botão para registar -->
             <button type="submit">Registar</button>
@@ -124,8 +156,8 @@
         </div>
       </section>
 
-      <!-- Secção do scanner QR -->
-      <section id="scanner">
+      <!-- ================= SCANNER QR ================= -->
+      <section id="scanner" class="anchor-offset">
         <div class="card">
           <h2>Scanner QR</h2>
 
@@ -137,10 +169,16 @@
               <div id="reader"></div>
             </div>
 
-            <!-- Validação manual do código -->
+            <!-- Validação manual -->
             <div>
               <h3>Manual</h3>
-              <input type="text" id="codigoQR" placeholder="Código QR">
+
+              <input
+                type="text"
+                id="codigoQR"
+                placeholder="Código QR"
+              >
+
               <button onclick="validarQRManual()">Validar</button>
 
               <!-- Resultado da validação -->
@@ -150,16 +188,21 @@
         </div>
       </section>
 
-      <!-- Secção de filtros -->
-      <section id="filtros">
+      <!-- ================= FILTROS ================= -->
+      <section id="filtros" class="anchor-offset">
         <div class="card">
 
           <!-- Pesquisa por nome do aluno -->
-          <input id="pesquisaAluno" placeholder="Pesquisar aluno" oninput="aplicarFiltros()">
+          <input
+            type="text"
+            id="pesquisaAluno"
+            placeholder="Pesquisar aluno"
+            oninput="aplicarFiltros()"
+          >
 
           <!-- Filtro por estado da encomenda -->
           <select id="filtroEstado" onchange="aplicarFiltros()">
-            <option value="">Todos</option>
+            <option value="Todos">Todos</option>
             <option value="Registada">Registada</option>
             <option value="Disponível para levantamento">Disponível</option>
             <option value="Levantada">Levantada</option>
@@ -168,12 +211,11 @@
         </div>
       </section>
 
-      <!-- Secção do histórico -->
-      <section id="historico">
+      <!-- ================= HISTÓRICO ================= -->
+      <section id="historico" class="anchor-offset">
         <div class="card">
-
-          <!-- Lista onde aparecem as encomendas -->
-          <ul id="lista"></ul>
+          <!-- Lista das encomendas -->
+          <ul id="lista" class="list"></ul>
         </div>
       </section>
 
