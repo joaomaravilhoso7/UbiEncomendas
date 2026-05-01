@@ -48,15 +48,14 @@ async function criarConta(event) {
       })
     });
 
-    // 🔴 IMPORTANTE: ver resposta antes de converter
+    //  IMPORTANTE: ver resposta antes de converter
     if (!resposta.ok) {
-      const erroTexto = await resposta.text();
-      console.error('Erro do servidor:', erroTexto);
+  const dadosErro = await resposta.json();
 
-      mensagem.className = 'error-box';
-      mensagem.textContent = 'Erro ao criar conta (ver consola).';
-      return;
-    }
+  mensagem.className = 'error-box';
+  mensagem.textContent = dadosErro.erro || 'Erro ao criar conta.';
+  return;
+}
 
     const dados = await resposta.json();
 
