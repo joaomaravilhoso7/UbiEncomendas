@@ -35,11 +35,11 @@ async function criarConta(event) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        nome,
-        numero_aluno: numero,
-        password
-      })
-    });
+  nome,
+  numero_aluno,
+  email,
+  password
+})
 
     const dados = await resposta.json();
 
