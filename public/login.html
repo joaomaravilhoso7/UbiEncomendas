@@ -1,72 +1,76 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <!-- Configuração básica da página -->
+  <!-- Configuração básica -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Título do separador -->
-  <title>Login</title>
+  <!-- Título -->
+  <title>Login - UbiEncomendas</title>
 
-  <!-- Ligação ao ficheiro de estilos -->
+  <!-- CSS -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-  <!-- Container principal (estrutura geral da página) -->
-  <div class="container">
+  <!-- Caixa central -->
+  <div class="center-box card">
 
-    <!-- Caixa central onde está o login -->
-    <div class="center-box card">
+    <!-- Nome do sistema -->
+    <h1 class="brand" style="text-align: center; margin-bottom: 10px;">
+      UbiEncomendas
+    </h1>
 
-      <!-- Nome do sistema / branding -->
-      <div style="text-align: center; margin-bottom: 18px;">
-        <div class="brand" style="font-size: 32px;">UbiEncomendas</div>
+    <!-- Subtítulo -->
+    <p style="text-align: center; margin-bottom: 25px;">
+      Sistema de gestão de encomendas
+    </p>
 
-        <!-- Pequena descrição -->
-        <p class="small" style="margin-top: 8px;">
-          Acesso ao sistema de gestão de encomendas
-        </p>
-      </div>
+    <!-- FORMULÁRIO LOGIN -->
+    <form onsubmit="login(event)">
 
-      <!-- Título principal -->
-      <h1 style="font-size: 36px; text-align: center;">Login</h1>
+      <!-- Nome -->
+      <input
+        type="text"
+        id="nome"
+        placeholder="Nome"
+        required
+      >
 
-      <!-- Texto de ajuda -->
-      <p class="small" style="margin-bottom: 18px; text-align: center;">
-        Introduz as tuas credenciais para aceder ao sistema.
-      </p>
+      <!-- Password -->
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        required
+      >
 
-      <!-- Formulário de login -->
-      <form onsubmit="fazerLogin(event)">
+      <!-- Botão login -->
+      <button type="submit">Entrar</button>
+    </form>
 
-        <!-- Campo para o nome -->
-        <input type="text" id="nome" placeholder="Nome" required>
+    <!-- LINKS -->
+    <div class="login-links">
 
-        <!-- Campo para a password -->
-        <input type="password" id="password" placeholder="Password" required>
+      <!-- Criar conta -->
+      <a href="registo.html" class="btn-voltar">
+        Criar conta
+      </a>
 
-        <!-- Botão de login -->
-        <button type="submit" class="btn-login">Entrar</button>
-
-      </form>
-
-      <!-- Mensagem de erro/sucesso -->
-      <div id="mensagem"></div>
-
-      <!-- Botão para voltar à página inicial -->
-      <div class="login-links">
-        <a href="index.html">Voltar à página inicial</a>
-      </div>
-
-      <!-- Rodapé -->
-      <p class="footer-login">Sistema UbiEncomendas</p>
+      <!-- Voltar ao início -->
+      <a href="index.html" class="btn-voltar">
+        Voltar à página inicial
+      </a>
 
     </div>
+
+    <!-- Mensagem erro -->
+    <div id="mensagem" style="margin-top: 15px;"></div>
+
   </div>
 
-  <!-- Script que trata do login -->
+  <!-- SCRIPT LOGIN -->
   <script src="js/login.js"></script>
 
 </body>
