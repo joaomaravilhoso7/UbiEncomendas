@@ -28,13 +28,13 @@
 
     <!-- Subtítulo -->
     <p style="text-align: center; margin-bottom: 25px;">
-      Criar conta de aluno
-    </p>
+  Criar conta de aluno
+</p>
 
     <!-- ===============================
          FORMULÁRIO DE REGISTO
     =============================== -->
-    <form id="formRegisto">
+    <form onsubmit="criarConta(event)">
 
       <!-- Nome do aluno -->
       <input
@@ -70,7 +70,7 @@
 
       <!-- Botão -->
       <button type="submit">
-        Criar conta
+       Criar conta de aluno
       </button>
 
     </form>
@@ -101,10 +101,8 @@
   <!-- ===============================
        LIGAÇÃO DO FORM AO JS
   =============================== -->
-  <script>
-    document.getElementById('formRegisto')
-      .addEventListener('submit', criarConta);
-  </script>
+   <!-- Script do registo -->
+  <script src="js/registo.js"></script>
 
 </body>
 </html>
