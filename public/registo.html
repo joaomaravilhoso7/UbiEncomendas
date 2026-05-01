@@ -34,7 +34,7 @@
     <!-- ===============================
          FORMULÁRIO DE REGISTO
     =============================== -->
-    <form onsubmit="criarConta(event)">
+    <form id="formRegisto">
 
       <!-- Nome do aluno -->
       <input
@@ -52,7 +52,7 @@
         required
       >
 
-      <!-- Email do aluno -->
+      <!-- Email -->
       <input
         type="email"
         id="email"
@@ -68,7 +68,7 @@
         required
       >
 
-      <!-- Botão para criar conta -->
+      <!-- Botão -->
       <button type="submit">
         Criar conta
       </button>
@@ -80,20 +80,31 @@
     =============================== -->
     <div class="login-links">
 
-      <!-- Voltar ao login -->
       <a href="login.html" class="btn-voltar">
         Voltar ao login
       </a>
 
     </div>
 
-    <!-- Mensagem de erro ou sucesso -->
+    <!-- ===============================
+         MENSAGEM DE ERRO/SUCESSO
+    =============================== -->
     <div id="mensagem"></div>
 
   </div>
 
-  <!-- Script do registo -->
+  <!-- ===============================
+       SCRIPT DO REGISTO
+  =============================== -->
   <script src="js/registo.js"></script>
+
+  <!-- ===============================
+       LIGAÇÃO DO FORM AO JS
+  =============================== -->
+  <script>
+    document.getElementById('formRegisto')
+      .addEventListener('submit', criarConta);
+  </script>
 
 </body>
 </html>
