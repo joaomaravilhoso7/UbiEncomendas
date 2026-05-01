@@ -749,21 +749,59 @@ table th {
     white-space: nowrap;
   }
 }
+/* ===============================
+   BOTÕES DE ESTADO
+=============================== */
+
+/* Botão para marcar como disponível */
 .btn-disponivel {
   background: #3498db;
 }
 
+/* Botão para marcar como levantada */
 .btn-levantada {
   background: #27ae60;
 }
 
+/* Botão para marcar como entregue */
 .btn-entregue {
   background: #8e44ad;
 }
 
+/* Botão para apagar encomenda */
 .btn-apagar {
   background: #e74c3c;
 }
+
+/* ===============================
+   LINKS DO LOGIN / REGISTO
+=============================== */
+
+/* Área onde ficam os links Criar conta e Voltar */
+.login-links {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+/* Botões/links secundários do login */
+.btn-voltar {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* ===============================
+   AJUSTE FINAL DO SCANNER
+=============================== */
+
+/* Caixa onde aparece a câmara do scanner QR */
 #reader {
   width: 100%;
   min-height: 260px;
@@ -771,20 +809,4 @@ table th {
   border-radius: 18px;
   background: white;
   padding: 12px;
-}
-
-.btn-disponivel {
-  background: #3498db;
-}
-
-.btn-levantada {
-  background: #27ae60;
-}
-
-.btn-entregue {
-  background: #8e44ad;
-}
-
-.btn-apagar {
-  background: #e74c3c;
 }
