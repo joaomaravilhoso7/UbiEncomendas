@@ -13,10 +13,11 @@ const path = require('path');
 // CONFIGURAÇÃO DA BASE DE DADOS
 // ===============================
 
-// Usa DB_PATH no Render; localmente usa database/ubiencomendas.db
+// No Render usa a variável DB_PATH.
+// Localmente usa o ficheiro ubiencomendas.db dentro da pasta database.
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'ubiencomendas.db');
 
-// Cria ou abre a base de dados
+// Cria ou abre a base de dados SQLite
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('Erro ao ligar à base de dados:', err.message);
@@ -24,6 +25,21 @@ const db = new sqlite3.Database(dbPath, (err) => {
     console.log('Ligado à base de dados SQLite.');
   }
 });
+
+
+// ===============================
+// FUNÇÃO AUXILIAR
+// ===============================
+
+// Adiciona uma coluna a uma tabela, caso ainda não exista.
+// Isto evita erros quando a base de dados já foi criada anteriormente.
+function adicionarColuna(tabela, coluna, tipo) {
+  db.run(`ALTER TABLE ${tabela} ADD COLUMN ${coluna} ${tipo}`, (err) => {
+    if (err && !err.message.includes('duplicate column name')) {
+      console.error(`Erro ao adicionar coluna ${coluna} em ${tabela}:`, err.message);
+    }
+  });
+}
 
 
 // ===============================
@@ -36,14 +52,14 @@ db.serialize(() => {
   // TABELA: utilizadores
   // -------------------------------
   // Guarda todos os utilizadores do sistema.
-  // Para alunos, guarda também número de aluno e email.
-  // O campo confirmado indica se o aluno confirmou a conta por email.
+  // Tipos possíveis: admin, aluno, estafeta, funcionario.
+  // Os alunos têm número de aluno e podem confirmar conta por email.
   db.run(`
     CREATE TABLE IF NOT EXISTS utilizadores (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       nome TEXT,
-      numero_aluno TEXT UNIQUE,
-      email TEXT UNIQUE,
+      numero_aluno TEXT,
+      email TEXT,
       password TEXT,
       tipo TEXT,
       confirmado INTEGER DEFAULT 0,
@@ -52,34 +68,16 @@ db.serialize(() => {
   `);
 
   // Compatibilidade com bases de dados antigas
-  db.run(`ALTER TABLE utilizadores ADD COLUMN numero_aluno TEXT`, (err) => {
-    if (err && !err.message.includes('duplicate column name')) {
-      console.error('Erro ao adicionar numero_aluno aos utilizadores:', err.message);
-    }
-  });
-
-  db.run(`ALTER TABLE utilizadores ADD COLUMN email TEXT`, (err) => {
-    if (err && !err.message.includes('duplicate column name')) {
-      console.error('Erro ao adicionar email aos utilizadores:', err.message);
-    }
-  });
-
-  db.run(`ALTER TABLE utilizadores ADD COLUMN confirmado INTEGER DEFAULT 0`, (err) => {
-    if (err && !err.message.includes('duplicate column name')) {
-      console.error('Erro ao adicionar confirmado aos utilizadores:', err.message);
-    }
-  });
-
-  db.run(`ALTER TABLE utilizadores ADD COLUMN token_confirmacao TEXT`, (err) => {
-    if (err && !err.message.includes('duplicate column name')) {
-      console.error('Erro ao adicionar token_confirmacao aos utilizadores:', err.message);
-    }
-  });
+  adicionarColuna('utilizadores', 'numero_aluno', 'TEXT');
+  adicionarColuna('utilizadores', 'email', 'TEXT');
+  adicionarColuna('utilizadores', 'confirmado', 'INTEGER DEFAULT 0');
+  adicionarColuna('utilizadores', 'token_confirmacao', 'TEXT');
 
 
   // -------------------------------
   // TABELA: encomendas
   // -------------------------------
+  // Guarda as encomendas registadas, o QR Code e as datas de alteração de estado.
   db.run(`
     CREATE TABLE IF NOT EXISTS encomendas (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,16 +97,14 @@ db.serialize(() => {
     )
   `);
 
-  db.run(`ALTER TABLE encomendas ADD COLUMN numero_aluno TEXT`, (err) => {
-    if (err && !err.message.includes('duplicate column name')) {
-      console.error('Erro ao adicionar numero_aluno às encomendas:', err.message);
-    }
-  });
+  // Compatibilidade com bases de dados antigas
+  adicionarColuna('encomendas', 'numero_aluno', 'TEXT');
 
 
   // -------------------------------
-  // TABELA: notificações
+  // TABELA: notificacoes
   // -------------------------------
+  // Guarda notificações associadas ao aluno.
   db.run(`
     CREATE TABLE IF NOT EXISTS notificacoes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -121,8 +117,9 @@ db.serialize(() => {
   // ===============================
   // UTILIZADORES INICIAIS
   // ===============================
-  // Estes utilizadores já entram confirmados porque são contas de teste/base.
+  // Estas contas ficam confirmadas automaticamente porque são contas base/teste.
 
+  // Administrador
   db.run(`
     INSERT OR IGNORE INTO utilizadores
     (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
@@ -130,6 +127,7 @@ db.serialize(() => {
     (1, 'admin', NULL, NULL, '1234', 'admin', 1, NULL)
   `);
 
+  // Funcionário
   db.run(`
     INSERT OR IGNORE INTO utilizadores
     (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
@@ -137,6 +135,7 @@ db.serialize(() => {
     (2, 'antonieta', NULL, NULL, '1234', 'funcionario', 1, NULL)
   `);
 
+  // Aluno de teste
   db.run(`
     INSERT OR IGNORE INTO utilizadores
     (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
@@ -144,6 +143,7 @@ db.serialize(() => {
     (3, 'joao', '52393', NULL, '1234', 'aluno', 1, NULL)
   `);
 
+  // Outro aluno de teste
   db.run(`
     INSERT OR IGNORE INTO utilizadores
     (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
@@ -151,6 +151,7 @@ db.serialize(() => {
     (5, 'antonieta', '52394', NULL, '1234', 'aluno', 1, NULL)
   `);
 
+  // Estafeta
   db.run(`
     INSERT OR IGNORE INTO utilizadores
     (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
@@ -165,4 +166,5 @@ db.serialize(() => {
 // EXPORTAÇÃO DA BASE DE DADOS
 // ===============================
 
+// Permite usar esta ligação à base de dados no server.js
 module.exports = db;
