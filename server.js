@@ -2,35 +2,59 @@
 // IMPORTAÇÃO DE MÓDULOS
 // ===============================
 
+// Framework para criar o servidor
 const express = require('express');
+
+// Ligação à base de dados SQLite
 const db = require('./database/db');
+
+// Biblioteca para gerar QR Codes
 const QRCode = require('qrcode');
+
+// Biblioteca para enviar emails
 const nodemailer = require('nodemailer');
+
+// Biblioteca para gerar tokens de confirmação
 const crypto = require('crypto');
+
 
 // ===============================
 // CONFIGURAÇÃO DO SERVIDOR
 // ===============================
 
 const app = express();
+
+// No Render usa process.env.PORT; localmente usa 3000
 const port = process.env.PORT || 3000;
+
 
 // ===============================
 // MIDDLEWARES
 // ===============================
 
+// Serve os ficheiros da pasta public
 app.use(express.static('public'));
+
+// Permite receber JSON nos pedidos
 app.use(express.json());
+
 
 // ===============================
 // FUNÇÕES AUXILIARES
 // ===============================
 
+// Devolve a data e hora atual em formato português
 function agora() {
   return new Date().toLocaleString('pt-PT');
 }
 
-// Configuração do email
+
+// ===============================
+// CONFIGURAÇÃO DO EMAIL
+// ===============================
+
+// Usa as variáveis configuradas no Render:
+// EMAIL_USER e EMAIL_PASS
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -38,6 +62,7 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_PASS
   }
 });
+
 
 // ===============================
 // ROTAS - REGISTO E CONFIRMAÇÃO
@@ -80,7 +105,9 @@ app.post('/api/registar', (req, res) => {
             <p>Olá ${nome},</p>
             <p>A tua conta foi criada com sucesso.</p>
             <p>Para ativares a conta, clica no link abaixo:</p>
-            <a href="${linkConfirmacao}">Confirmar conta</a>
+            <p>
+              <a href="${linkConfirmacao}">Confirmar conta</a>
+            </p>
             <p>Se não foste tu a criar esta conta, ignora este email.</p>
           `
         });
@@ -89,6 +116,8 @@ app.post('/api/registar', (req, res) => {
           mensagem: 'Conta criada com sucesso. Verifica o teu email para confirmar a conta.'
         });
       } catch (error) {
+        console.error('Erro ao enviar email:', error.message);
+
         res.status(500).json({
           erro: 'Conta criada, mas não foi possível enviar o email de confirmação.'
         });
@@ -97,7 +126,8 @@ app.post('/api/registar', (req, res) => {
   );
 });
 
-// Confirmar conta por token
+
+// Confirmar conta através do token enviado por email
 app.get('/confirmar/:token', (req, res) => {
   const { token } = req.params;
 
@@ -132,17 +162,24 @@ app.get('/confirmar/:token', (req, res) => {
   );
 });
 
+
 // ===============================
 // ROTAS - ENCOMENDAS
 // ===============================
 
+// Listar todas as encomendas
 app.get('/api/encomendas', (req, res) => {
   db.all('SELECT * FROM encomendas ORDER BY id DESC', [], (err, rows) => {
-    if (err) return res.status(500).json({ erro: err.message });
+    if (err) {
+      return res.status(500).json({ erro: err.message });
+    }
+
     res.json(rows);
   });
 });
 
+
+// Listar encomendas de um aluno específico
 app.get('/api/encomendas/aluno/:nome', (req, res) => {
   const { nome } = req.params;
 
@@ -150,12 +187,17 @@ app.get('/api/encomendas/aluno/:nome', (req, res) => {
     'SELECT * FROM encomendas WHERE aluno = ? ORDER BY id DESC',
     [nome],
     (err, rows) => {
-      if (err) return res.status(500).json({ erro: err.message });
+      if (err) {
+        return res.status(500).json({ erro: err.message });
+      }
+
       res.json(rows);
     }
   );
 });
 
+
+// Criar nova encomenda
 app.post('/api/encomendas', async (req, res) => {
   const { descricao, aluno, numero_aluno, tipo_entrega } = req.body;
 
@@ -165,12 +207,15 @@ app.post('/api/encomendas', async (req, res) => {
     });
   }
 
+  // Verifica se o aluno existe e se a conta está confirmada
   db.get(
     `SELECT * FROM utilizadores
      WHERE nome = ? AND numero_aluno = ? AND tipo = ? AND confirmado = 1`,
     [aluno, numero_aluno, 'aluno'],
     async (err, utilizador) => {
-      if (err) return res.status(500).json({ erro: err.message });
+      if (err) {
+        return res.status(500).json({ erro: err.message });
+      }
 
       if (!utilizador) {
         return res.status(400).json({
@@ -200,7 +245,9 @@ app.post('/api/encomendas', async (req, res) => {
             tipo_entrega
           ],
           function (err) {
-            if (err) return res.status(500).json({ erro: err.message });
+            if (err) {
+              return res.status(500).json({ erro: err.message });
+            }
 
             res.json({
               id: this.lastID,
@@ -224,6 +271,8 @@ app.post('/api/encomendas', async (req, res) => {
   );
 });
 
+
+// Atualizar estado de uma encomenda
 app.put('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
   const { estado } = req.body;
@@ -235,8 +284,13 @@ app.put('/api/encomendas/:id', (req, res) => {
   const dataAtual = agora();
 
   db.get('SELECT * FROM encomendas WHERE id = ?', [id], (erroBusca, encomenda) => {
-    if (erroBusca) return res.status(500).json({ erro: erroBusca.message });
-    if (!encomenda) return res.status(404).json({ erro: 'Encomenda não encontrada.' });
+    if (erroBusca) {
+      return res.status(500).json({ erro: erroBusca.message });
+    }
+
+    if (!encomenda) {
+      return res.status(404).json({ erro: 'Encomenda não encontrada.' });
+    }
 
     let query = 'UPDATE encomendas SET estado = ?, data_atualizacao = ?';
     const params = [estado, dataAtual];
@@ -260,8 +314,11 @@ app.put('/api/encomendas/:id', (req, res) => {
     params.push(id);
 
     db.run(query, params, function (err) {
-      if (err) return res.status(500).json({ erro: err.message });
+      if (err) {
+        return res.status(500).json({ erro: err.message });
+      }
 
+      // Notificações automáticas por estado
       if (estado === 'Disponível para levantamento') {
         db.run(
           'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
@@ -288,19 +345,26 @@ app.put('/api/encomendas/:id', (req, res) => {
   });
 });
 
+
+// Apagar uma encomenda
 app.delete('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
 
   db.run('DELETE FROM encomendas WHERE id = ?', [id], function (err) {
-    if (err) return res.status(500).json({ erro: err.message });
+    if (err) {
+      return res.status(500).json({ erro: err.message });
+    }
+
     res.json({ mensagem: 'Encomenda apagada com sucesso.' });
   });
 });
+
 
 // ===============================
 // ROTAS - QR CODE
 // ===============================
 
+// Validar uma encomenda através do QR Code
 app.post('/api/validar', (req, res) => {
   const { codigo } = req.body;
 
@@ -312,8 +376,13 @@ app.post('/api/validar', (req, res) => {
     'SELECT * FROM encomendas WHERE codigo_qr = ?',
     [codigo],
     (err, encomenda) => {
-      if (err) return res.status(500).json({ erro: err.message });
-      if (!encomenda) return res.status(404).json({ erro: 'Encomenda não encontrada.' });
+      if (err) {
+        return res.status(500).json({ erro: err.message });
+      }
+
+      if (!encomenda) {
+        return res.status(404).json({ erro: 'Encomenda não encontrada.' });
+      }
 
       if (encomenda.estado === 'Levantada' || encomenda.estado === 'Entregue') {
         return res.status(400).json({ erro: 'Esta encomenda já foi validada.' });
@@ -325,7 +394,9 @@ app.post('/api/validar', (req, res) => {
         'UPDATE encomendas SET estado = ?, data_atualizacao = ?, data_levantamento = ? WHERE id = ?',
         ['Levantada', dataAtual, dataAtual, encomenda.id],
         function (erro2) {
-          if (erro2) return res.status(500).json({ erro: erro2.message });
+          if (erro2) {
+            return res.status(500).json({ erro: erro2.message });
+          }
 
           db.run(
             'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
@@ -349,10 +420,12 @@ app.post('/api/validar', (req, res) => {
   );
 });
 
+
 // ===============================
 // ROTAS - NOTIFICAÇÕES
 // ===============================
 
+// Listar notificações de um aluno
 app.get('/api/notificacoes/:aluno', (req, res) => {
   const { aluno } = req.params;
 
@@ -360,30 +433,37 @@ app.get('/api/notificacoes/:aluno', (req, res) => {
     'SELECT * FROM notificacoes WHERE aluno = ? ORDER BY id DESC',
     [aluno],
     (err, rows) => {
-      if (err) return res.status(500).json({ erro: err.message });
+      if (err) {
+        return res.status(500).json({ erro: err.message });
+      }
+
       res.json(rows);
     }
   );
 });
 
+
 // ===============================
 // ROTAS - AUTENTICAÇÃO
 // ===============================
 
+// Login com nome ou email
 app.post('/api/login', (req, res) => {
   const { nome, password } = req.body;
 
   if (!nome || !password) {
     return res.status(400).json({
-      erro: 'Nome e password são obrigatórios.'
+      erro: 'Nome/email e password são obrigatórios.'
     });
   }
 
   db.get(
-    'SELECT * FROM utilizadores WHERE nome = ? AND password = ?',
-    [nome, password],
+    'SELECT * FROM utilizadores WHERE (nome = ? OR email = ?) AND password = ?',
+    [nome, nome, password],
     (err, utilizador) => {
-      if (err) return res.status(500).json({ erro: err.message });
+      if (err) {
+        return res.status(500).json({ erro: err.message });
+      }
 
       if (!utilizador) {
         return res.status(401).json({ erro: 'Credenciais inválidas.' });
@@ -408,6 +488,7 @@ app.post('/api/login', (req, res) => {
     }
   );
 });
+
 
 // ===============================
 // INICIALIZAÇÃO DO SERVIDOR
