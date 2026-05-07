@@ -13,6 +13,7 @@ document.getElementById('boasVindas').textContent =
 
 function logout() {
   localStorage.removeItem('utilizador');
+  localStorage.removeItem('token');
   window.location.href = 'login.html';
 }
 
@@ -240,7 +241,14 @@ async function carregarEncomendas() {
 // ===============================
 
 async function carregarUtilizadores() {
-  const resposta = await fetch('/api/utilizadores');
+  const token = localStorage.getItem('token');
+
+  const resposta = await fetch('/api/utilizadores', {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
   const utilizadores = await resposta.json();
 
   const lista = document.getElementById('listaUtilizadores');

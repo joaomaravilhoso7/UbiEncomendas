@@ -14,8 +14,20 @@ const QRCode = require('qrcode');
 // Biblioteca para enviar emails
 const nodemailer = require('nodemailer');
 
-// Biblioteca para gerar tokens de confirmação
+// Biblioteca para gerar tokens de confirmação por email
 const crypto = require('crypto');
+
+// Biblioteca para encriptar passwords
+const bcrypt = require('bcrypt');
+
+// Biblioteca para criar tokens de autenticação
+const jwt = require('jsonwebtoken');
+
+// Biblioteca para proteger cabeçalhos HTTP
+const helmet = require('helmet');
+
+// Biblioteca para limitar tentativas repetidas
+const rateLimit = require('express-rate-limit');
 
 
 // ===============================
@@ -23,8 +35,6 @@ const crypto = require('crypto');
 // ===============================
 
 const app = express();
-
-// No Render usa process.env.PORT; localmente usa 3000
 const port = process.env.PORT || 3000;
 
 
@@ -32,11 +42,37 @@ const port = process.env.PORT || 3000;
 // MIDDLEWARES
 // ===============================
 
+// Protege alguns cabeçalhos HTTP
+app.use(helmet());
+
 // Serve os ficheiros da pasta public
 app.use(express.static('public'));
 
 // Permite receber JSON nos pedidos
 app.use(express.json());
+
+
+// ===============================
+// LIMITADORES DE PEDIDOS
+// ===============================
+
+// Limita tentativas de login para reduzir ataques de força bruta
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: {
+    erro: 'Demasiadas tentativas de login. Tenta novamente dentro de alguns minutos.'
+  }
+});
+
+// Limita criação de contas para evitar abuso
+const registoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: {
+    erro: 'Demasiadas tentativas de registo. Tenta novamente mais tarde.'
+  }
+});
 
 
 // ===============================
@@ -48,13 +84,64 @@ function agora() {
   return new Date().toLocaleString('pt-PT');
 }
 
+// Gera token JWT para o utilizador autenticado
+function gerarToken(utilizador) {
+  return jwt.sign(
+    {
+      id: utilizador.id,
+      nome: utilizador.nome,
+      email: utilizador.email,
+      tipo: utilizador.tipo
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: '2h' }
+  );
+}
+
+
+// ===============================
+// MIDDLEWARES DE AUTENTICAÇÃO
+// ===============================
+
+// Verifica se o pedido tem token válido
+function autenticarToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({
+      erro: 'Acesso negado. Token em falta.'
+    });
+  }
+
+  jwt.verify(token, process.env.JWT_SECRET, (err, utilizador) => {
+    if (err) {
+      return res.status(403).json({
+        erro: 'Token inválido ou expirado.'
+      });
+    }
+
+    req.utilizador = utilizador;
+    next();
+  });
+}
+
+// Permite acesso apenas a administradores
+function apenasAdmin(req, res, next) {
+  if (!req.utilizador || req.utilizador.tipo !== 'admin') {
+    return res.status(403).json({
+      erro: 'Acesso negado. Apenas administradores podem aceder.'
+    });
+  }
+
+  next();
+}
+
 
 // ===============================
 // CONFIGURAÇÃO DO EMAIL
 // ===============================
 
-// Usa as variáveis configuradas no Render:
-// EMAIL_USER e EMAIL_PASS
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -69,7 +156,7 @@ const transporter = nodemailer.createTransport({
 // ===============================
 
 // Criar conta de aluno
-app.post('/api/registar', (req, res) => {
+app.post('/api/registar', registoLimiter, async (req, res) => {
   const { nome, numero_aluno, email, password } = req.body;
 
   if (!nome || !numero_aluno || !email || !password) {
@@ -78,52 +165,66 @@ app.post('/api/registar', (req, res) => {
     });
   }
 
-  const token = crypto.randomBytes(32).toString('hex');
+  // Só permite email institucional da UBI
+  if (!email.toLowerCase().endsWith('@ubi.pt')) {
+    return res.status(400).json({
+      erro: 'Só são permitidos emails institucionais da UBI.'
+    });
+  }
 
-  db.run(
-    `INSERT INTO utilizadores
-    (nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [nome, numero_aluno, email, password, 'aluno', 0, token],
-    async function (err) {
-      if (err) {
-        return res.status(400).json({
-          erro: 'Já existe uma conta com esse número de aluno ou email.'
-        });
+  try {
+    const passwordHash = await bcrypt.hash(password, 10);
+    const tokenConfirmacao = crypto.randomBytes(32).toString('hex');
+
+    db.run(
+      `INSERT INTO utilizadores
+      (nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [nome, numero_aluno, email, passwordHash, 'aluno', 0, tokenConfirmacao],
+      async function (err) {
+        if (err) {
+          return res.status(400).json({
+            erro: 'Já existe uma conta com esse número de aluno ou email.'
+          });
+        }
+
+        const baseUrl = process.env.BASE_URL || `http://localhost:${port}`;
+        const linkConfirmacao = `${baseUrl}/confirmar/${tokenConfirmacao}`;
+
+        try {
+          await transporter.sendMail({
+            from: `"UbiEncomendas" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: 'Confirmação da conta UbiEncomendas',
+            html: `
+              <h2>Bem-vindo ao UbiEncomendas</h2>
+              <p>Olá ${nome},</p>
+              <p>A tua conta foi criada com sucesso.</p>
+              <p>Para ativares a conta, clica no link abaixo:</p>
+              <p>
+                <a href="${linkConfirmacao}">Confirmar conta</a>
+              </p>
+              <p>Se não foste tu a criar esta conta, ignora este email.</p>
+            `
+          });
+
+          res.json({
+            mensagem: 'Conta criada com sucesso. Verifica o teu email para confirmar a conta.'
+          });
+        } catch (error) {
+          console.error('Erro ao enviar email:', error.message);
+
+          res.status(500).json({
+            erro: 'Conta criada, mas não foi possível enviar o email de confirmação.'
+          });
+        }
       }
-
-      const baseUrl = process.env.BASE_URL || `http://localhost:${port}`;
-      const linkConfirmacao = `${baseUrl}/confirmar/${token}`;
-
-      try {
-        await transporter.sendMail({
-          from: `"UbiEncomendas" <${process.env.EMAIL_USER}>`,
-          to: email,
-          subject: 'Confirmação da conta UbiEncomendas',
-          html: `
-            <h2>Bem-vindo ao UbiEncomendas</h2>
-            <p>Olá ${nome},</p>
-            <p>A tua conta foi criada com sucesso.</p>
-            <p>Para ativares a conta, clica no link abaixo:</p>
-            <p>
-              <a href="${linkConfirmacao}">Confirmar conta</a>
-            </p>
-            <p>Se não foste tu a criar esta conta, ignora este email.</p>
-          `
-        });
-
-        res.json({
-          mensagem: 'Conta criada com sucesso. Verifica o teu email para confirmar a conta.'
-        });
-      } catch (error) {
-        console.error('Erro ao enviar email:', error.message);
-
-        res.status(500).json({
-          erro: 'Conta criada, mas não foi possível enviar o email de confirmação.'
-        });
-      }
-    }
-  );
+    );
+  } catch (error) {
+    res.status(500).json({
+      erro: 'Erro ao criar conta.'
+    });
+  }
 });
 
 
@@ -207,7 +308,6 @@ app.post('/api/encomendas', async (req, res) => {
     });
   }
 
-  // Verifica se o aluno existe e se a conta está confirmada
   db.get(
     `SELECT * FROM utilizadores
      WHERE nome = ? AND numero_aluno = ? AND tipo = ? AND confirmado = 1`,
@@ -318,7 +418,6 @@ app.put('/api/encomendas/:id', (req, res) => {
         return res.status(500).json({ erro: err.message });
       }
 
-      // Notificações automáticas por estado
       if (estado === 'Disponível para levantamento') {
         db.run(
           'INSERT INTO notificacoes (aluno, mensagem) VALUES (?, ?)',
@@ -364,7 +463,6 @@ app.delete('/api/encomendas/:id', (req, res) => {
 // ROTAS - QR CODE
 // ===============================
 
-// Validar uma encomenda através do QR Code
 app.post('/api/validar', (req, res) => {
   const { codigo } = req.body;
 
@@ -425,7 +523,6 @@ app.post('/api/validar', (req, res) => {
 // ROTAS - NOTIFICAÇÕES
 // ===============================
 
-// Listar notificações de um aluno
 app.get('/api/notificacoes/:aluno', (req, res) => {
   const { aluno } = req.params;
 
@@ -447,8 +544,7 @@ app.get('/api/notificacoes/:aluno', (req, res) => {
 // ROTAS - AUTENTICAÇÃO
 // ===============================
 
-// Login com nome ou email
-app.post('/api/login', (req, res) => {
+app.post('/api/login', loginLimiter, (req, res) => {
   const { nome, password } = req.body;
 
   if (!nome || !password) {
@@ -458,14 +554,20 @@ app.post('/api/login', (req, res) => {
   }
 
   db.get(
-    'SELECT * FROM utilizadores WHERE (nome = ? OR email = ?) AND password = ?',
-    [nome, nome, password],
-    (err, utilizador) => {
+    'SELECT * FROM utilizadores WHERE nome = ? OR email = ?',
+    [nome, nome],
+    async (err, utilizador) => {
       if (err) {
         return res.status(500).json({ erro: err.message });
       }
 
       if (!utilizador) {
+        return res.status(401).json({ erro: 'Credenciais inválidas.' });
+      }
+
+      const passwordValida = await bcrypt.compare(password, utilizador.password);
+
+      if (!passwordValida) {
         return res.status(401).json({ erro: 'Credenciais inválidas.' });
       }
 
@@ -475,8 +577,11 @@ app.post('/api/login', (req, res) => {
         });
       }
 
+      const token = gerarToken(utilizador);
+
       res.json({
         mensagem: 'Login com sucesso.',
+        token,
         utilizador: {
           id: utilizador.id,
           nome: utilizador.nome,
@@ -488,17 +593,20 @@ app.post('/api/login', (req, res) => {
     }
   );
 });
+
+
 // ===============================
 // ROTAS - UTILIZADORES
 // ===============================
 
-// Listar todos os utilizadores registados
-app.get('/api/utilizadores', (req, res) => {
+app.get('/api/utilizadores', autenticarToken, apenasAdmin, (req, res) => {
   db.all(
     'SELECT id, nome, numero_aluno, email, tipo, confirmado FROM utilizadores ORDER BY id DESC',
     [],
     (err, rows) => {
-      if (err) return res.status(500).json({ erro: err.message });
+      if (err) {
+        return res.status(500).json({ erro: err.message });
+      }
 
       res.json(rows);
     }
