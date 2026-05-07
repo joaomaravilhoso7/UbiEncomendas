@@ -8,6 +8,9 @@ const sqlite3 = require('sqlite3').verbose();
 // Biblioteca para trabalhar com caminhos de ficheiros
 const path = require('path');
 
+// Biblioteca para encriptar passwords
+const bcrypt = require('bcrypt');
+
 
 // ===============================
 // CONFIGURAÇÃO DA BASE DE DADOS
@@ -31,12 +34,14 @@ const db = new sqlite3.Database(dbPath, (err) => {
 // FUNÇÃO AUXILIAR
 // ===============================
 
-// Adiciona uma coluna a uma tabela, caso ainda não exista.
-// Isto evita erros quando a base de dados já foi criada anteriormente.
+// Adiciona uma coluna a uma tabela caso ainda não exista
 function adicionarColuna(tabela, coluna, tipo) {
   db.run(`ALTER TABLE ${tabela} ADD COLUMN ${coluna} ${tipo}`, (err) => {
     if (err && !err.message.includes('duplicate column name')) {
-      console.error(`Erro ao adicionar coluna ${coluna} em ${tabela}:`, err.message);
+      console.error(
+        `Erro ao adicionar coluna ${coluna} em ${tabela}:`,
+        err.message
+      );
     }
   });
 }
@@ -48,12 +53,10 @@ function adicionarColuna(tabela, coluna, tipo) {
 
 db.serialize(() => {
 
-  // -------------------------------
-  // TABELA: utilizadores
-  // -------------------------------
-  // Guarda todos os utilizadores do sistema.
-  // Tipos possíveis: admin, aluno, estafeta, funcionario.
-  // Os alunos têm número de aluno e podem confirmar conta por email.
+  // ===============================
+  // TABELA: UTILIZADORES
+  // ===============================
+
   db.run(`
     CREATE TABLE IF NOT EXISTS utilizadores (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,17 +70,17 @@ db.serialize(() => {
     )
   `);
 
-  // Compatibilidade com bases de dados antigas
+  // Compatibilidade com versões antigas
   adicionarColuna('utilizadores', 'numero_aluno', 'TEXT');
   adicionarColuna('utilizadores', 'email', 'TEXT');
   adicionarColuna('utilizadores', 'confirmado', 'INTEGER DEFAULT 0');
   adicionarColuna('utilizadores', 'token_confirmacao', 'TEXT');
 
 
-  // -------------------------------
-  // TABELA: encomendas
-  // -------------------------------
-  // Guarda as encomendas registadas, o QR Code e as datas de alteração de estado.
+  // ===============================
+  // TABELA: ENCOMENDAS
+  // ===============================
+
   db.run(`
     CREATE TABLE IF NOT EXISTS encomendas (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,14 +100,13 @@ db.serialize(() => {
     )
   `);
 
-  // Compatibilidade com bases de dados antigas
   adicionarColuna('encomendas', 'numero_aluno', 'TEXT');
 
 
-  // -------------------------------
-  // TABELA: notificacoes
-  // -------------------------------
-  // Guarda notificações associadas ao aluno.
+  // ===============================
+  // TABELA: NOTIFICAÇÕES
+  // ===============================
+
   db.run(`
     CREATE TABLE IF NOT EXISTS notificacoes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -115,49 +117,118 @@ db.serialize(() => {
 
 
   // ===============================
-  // UTILIZADORES INICIAIS
+  // CRIAR UTILIZADORES INICIAIS
   // ===============================
-  // Estas contas ficam confirmadas automaticamente porque são contas base/teste.
 
-  // Administrador
-  db.run(`
-    INSERT OR IGNORE INTO utilizadores
-    (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-    VALUES
-    (1, 'admin', NULL, NULL, '1234', 'admin', 1, NULL)
-  `);
+  async function criarUtilizadoresIniciais() {
 
-  // Funcionário
-  db.run(`
-    INSERT OR IGNORE INTO utilizadores
-    (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-    VALUES
-    (2, 'antonieta', NULL, NULL, '1234', 'funcionario', 1, NULL)
-  `);
+    // Password protegida
+    const passwordHash = await bcrypt.hash('1234', 10);
 
-  // Aluno de teste
-  db.run(`
-    INSERT OR IGNORE INTO utilizadores
-    (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-    VALUES
-    (3, 'joao', '52393', NULL, '1234', 'aluno', 1, NULL)
-  `);
+    // -------------------------------
+    // ADMIN
+    // -------------------------------
 
-  // Outro aluno de teste
-  db.run(`
-    INSERT OR IGNORE INTO utilizadores
-    (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-    VALUES
-    (5, 'antonieta', '52394', NULL, '1234', 'aluno', 1, NULL)
-  `);
+    db.run(`
+      INSERT OR IGNORE INTO utilizadores
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      1,
+      'admin',
+      null,
+      null,
+      passwordHash,
+      'admin',
+      1,
+      null
+    ]);
 
-  // Estafeta
-  db.run(`
-    INSERT OR IGNORE INTO utilizadores
-    (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-    VALUES
-    (4, 'estafeta1', NULL, NULL, '1234', 'estafeta', 1, NULL)
-  `);
+
+    // -------------------------------
+    // FUNCIONÁRIO
+    // -------------------------------
+
+    db.run(`
+      INSERT OR IGNORE INTO utilizadores
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      2,
+      'antonieta',
+      null,
+      null,
+      passwordHash,
+      'funcionario',
+      1,
+      null
+    ]);
+
+
+    // -------------------------------
+    // ALUNO TESTE
+    // -------------------------------
+
+    db.run(`
+      INSERT OR IGNORE INTO utilizadores
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      3,
+      'joao',
+      '52393',
+      null,
+      passwordHash,
+      'aluno',
+      1,
+      null
+    ]);
+
+
+    // -------------------------------
+    // OUTRO ALUNO TESTE
+    // -------------------------------
+
+    db.run(`
+      INSERT OR IGNORE INTO utilizadores
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      5,
+      'antonieta',
+      '52394',
+      null,
+      passwordHash,
+      'aluno',
+      1,
+      null
+    ]);
+
+
+    // -------------------------------
+    // ESTAFETA
+    // -------------------------------
+
+    db.run(`
+      INSERT OR IGNORE INTO utilizadores
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      4,
+      'estafeta1',
+      null,
+      null,
+      passwordHash,
+      'estafeta',
+      1,
+      null
+    ]);
+
+    console.log('Utilizadores iniciais verificados.');
+  }
+
+  // Executa criação dos utilizadores iniciais
+  criarUtilizadoresIniciais();
 
 });
 
@@ -166,5 +237,4 @@ db.serialize(() => {
 // EXPORTAÇÃO DA BASE DE DADOS
 // ===============================
 
-// Permite usar esta ligação à base de dados no server.js
 module.exports = db;
