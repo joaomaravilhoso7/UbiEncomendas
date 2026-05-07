@@ -23,6 +23,7 @@ function logout() {
 let todasEncomendas = [];
 let grafico = null;
 let graficoCircular = null;
+let graficoAluno = null;
 let scannerQR = null;
 
 const CORES = {
@@ -129,6 +130,50 @@ function atualizarGraficoCircular(encomendas) {
           CORES.levantada,
           CORES.entregue
         ]
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+
+// ===============================
+// GRÁFICO POR ALUNO
+// ===============================
+
+function atualizarGraficoPorAluno(encomendas) {
+  const canvas = document.getElementById('graficoPorAluno');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+
+  const contagemPorAluno = {};
+
+  encomendas.forEach((e) => {
+    const aluno = e.aluno || 'Sem aluno';
+
+    if (!contagemPorAluno[aluno]) {
+      contagemPorAluno[aluno] = 0;
+    }
+
+    contagemPorAluno[aluno]++;
+  });
+
+  const nomesAlunos = Object.keys(contagemPorAluno);
+  const totais = Object.values(contagemPorAluno);
+
+  if (graficoAluno) graficoAluno.destroy();
+
+  graficoAluno = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: nomesAlunos,
+      datasets: [{
+        label: 'Encomendas por aluno',
+        data: totais,
+        backgroundColor: '#3498db'
       }]
     },
     options: {
@@ -326,6 +371,7 @@ function aplicarFiltros() {
   atualizarEstatisticas(filtradas);
   atualizarGrafico(filtradas);
   atualizarGraficoCircular(filtradas);
+  atualizarGraficoPorAluno(filtradas);
 }
 
 // ===============================
