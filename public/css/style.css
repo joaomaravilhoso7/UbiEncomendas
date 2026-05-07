@@ -810,3 +810,10 @@ table th {
   background: white;
   padding: 12px;
 }
+.anchor-offset {
+  scroll-margin-top: 30px;
+}
+
+section {
+  margin-bottom: 50px;
+}
