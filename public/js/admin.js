@@ -41,6 +41,7 @@ function classeEstado(estado) {
   if (estado === 'Disponível para levantamento') return 'status status-disponivel';
   if (estado === 'Levantada') return 'status status-levantada';
   if (estado === 'Entregue') return 'status status-entregue';
+
   return 'status';
 }
 
@@ -50,12 +51,16 @@ function classeEstado(estado) {
 
 function atualizarEstatisticas(encomendas) {
   document.getElementById('totalEncomendas').textContent = encomendas.length;
+
   document.getElementById('totalRegistadas').textContent =
     encomendas.filter(e => e.estado === 'Registada').length;
+
   document.getElementById('totalDisponiveis').textContent =
     encomendas.filter(e => e.estado === 'Disponível para levantamento').length;
+
   document.getElementById('totalLevantadas').textContent =
     encomendas.filter(e => e.estado === 'Levantada').length;
+
   document.getElementById('totalEntregues').textContent =
     encomendas.filter(e => e.estado === 'Entregue').length;
 }
@@ -183,6 +188,46 @@ async function carregarEncomendas() {
   todasEncomendas = await resposta.json();
 
   aplicarFiltros();
+}
+
+// ===============================
+// LISTAR UTILIZADORES
+// ===============================
+
+async function carregarUtilizadores() {
+  const resposta = await fetch('/api/utilizadores');
+  const utilizadores = await resposta.json();
+
+  const lista = document.getElementById('listaUtilizadores');
+
+  if (!lista) return;
+
+  lista.innerHTML = '';
+
+  if (!resposta.ok) {
+    lista.innerHTML = `<li class="list-item">Erro: ${utilizadores.erro || 'Não foi possível carregar os utilizadores.'}</li>`;
+    return;
+  }
+
+  if (utilizadores.length === 0) {
+    lista.innerHTML = '<li class="list-item">Nenhum utilizador registado.</li>';
+    return;
+  }
+
+  utilizadores.forEach((u) => {
+    const item = document.createElement('li');
+    item.className = 'list-item';
+
+    item.innerHTML = `
+      <strong>${u.nome}</strong><br>
+      Email: ${u.email || '-'}<br>
+      Número do aluno: ${u.numero_aluno || '-'}<br>
+      Tipo: ${u.tipo}<br>
+      Conta confirmada: ${u.confirmado === 1 ? 'Sim' : 'Não'}
+    `;
+
+    lista.appendChild(item);
+  });
 }
 
 // ===============================
@@ -376,3 +421,4 @@ function iniciarScannerQR() {
 
 iniciarScannerQR();
 carregarEncomendas();
+carregarUtilizadores();

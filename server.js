@@ -488,6 +488,22 @@ app.post('/api/login', (req, res) => {
     }
   );
 });
+// ===============================
+// ROTAS - UTILIZADORES
+// ===============================
+
+// Listar todos os utilizadores registados
+app.get('/api/utilizadores', (req, res) => {
+  db.all(
+    'SELECT id, nome, numero_aluno, email, tipo, confirmado FROM utilizadores ORDER BY id DESC',
+    [],
+    (err, rows) => {
+      if (err) return res.status(500).json({ erro: err.message });
+
+      res.json(rows);
+    }
+  );
+});
 
 
 // ===============================

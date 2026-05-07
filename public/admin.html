@@ -30,6 +30,7 @@
         <a href="#registar">Registar</a>
         <a href="#scanner">Scanner QR</a>
         <a href="#filtros">Filtros</a>
+        <a href="#utilizadores">Utilizadores</a>
         <a href="#historico">Histórico</a>
 
         <button onclick="exportarPDF()">Exportar PDF</button>
@@ -192,11 +193,11 @@
       <section id="filtros" class="anchor-offset">
         <div class="card">
 
-          <!-- Pesquisa por nome do aluno -->
+          <!-- Pesquisa por nome ou número do aluno -->
           <input
             type="text"
             id="pesquisaAluno"
-            placeholder="Pesquisar aluno"
+            placeholder="Pesquisar aluno ou número"
             oninput="aplicarFiltros()"
           >
 
@@ -211,9 +212,21 @@
         </div>
       </section>
 
+      <!-- ================= UTILIZADORES ================= -->
+      <section id="utilizadores" class="anchor-offset">
+        <div class="card">
+          <h2>Utilizadores Registados</h2>
+
+          <!-- Lista onde aparecem os utilizadores registados -->
+          <ul id="listaUtilizadores" class="list"></ul>
+        </div>
+      </section>
+
       <!-- ================= HISTÓRICO ================= -->
       <section id="historico" class="anchor-offset">
         <div class="card">
+          <h2>Histórico de Encomendas</h2>
+
           <!-- Lista das encomendas -->
           <ul id="lista" class="list"></ul>
         </div>
