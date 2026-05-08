@@ -30,11 +30,11 @@
     <!-- FORMULÁRIO LOGIN -->
     <form onsubmit="fazerLogin(event)">
 
-      <!-- Nome -->
+      <!-- Email ou nome -->
       <input
         type="text"
         id="nome"
-        placeholder="email"
+        placeholder="Email ou nome"
         required
       >
 
@@ -47,8 +47,18 @@
       >
 
       <!-- Botão login -->
-      <button type="submit">Entrar</button>
+      <button type="submit">
+        Entrar
+      </button>
+
     </form>
+
+    <!-- LINK RECUPERAR PASSWORD -->
+    <div style="text-align:center; margin-top:15px;">
+      <a href="recuperar-password.html">
+        Esqueci-me da password
+      </a>
+    </div>
 
     <!-- LINKS -->
     <div class="login-links">
@@ -58,14 +68,14 @@
         Criar conta
       </a>
 
-      <!-- Voltar ao início -->
+      <!-- Voltar -->
       <a href="index.html" class="btn-voltar">
         Voltar à página inicial
       </a>
 
     </div>
 
-    <!-- Mensagem erro -->
+    <!-- Mensagens -->
     <div id="mensagem" style="margin-top: 15px;"></div>
 
   </div>
