@@ -165,12 +165,7 @@ app.post('/api/registar', registoLimiter, async (req, res) => {
     });
   }
 
-  // Só permite email institucional da UBI
-  if (!email.toLowerCase().endsWith('@ubi.pt')) {
-    return res.status(400).json({
-      erro: 'Só são permitidos emails institucionais da UBI.'
-    });
-  }
+
 
   try {
     const passwordHash = await bcrypt.hash(password, 10);
