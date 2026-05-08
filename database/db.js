@@ -2,13 +2,8 @@
 // IMPORTAÇÃO DE MÓDULOS
 // ===============================
 
-// Biblioteca SQLite
 const sqlite3 = require('sqlite3').verbose();
-
-// Biblioteca para trabalhar com caminhos de ficheiros
 const path = require('path');
-
-// Biblioteca para encriptar passwords
 const bcrypt = require('bcrypt');
 
 
@@ -16,11 +11,8 @@ const bcrypt = require('bcrypt');
 // CONFIGURAÇÃO DA BASE DE DADOS
 // ===============================
 
-// No Render usa a variável DB_PATH.
-// Localmente usa o ficheiro ubiencomendas.db dentro da pasta database.
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'ubiencomendas.db');
 
-// Cria ou abre a base de dados SQLite
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('Erro ao ligar à base de dados:', err.message);
@@ -34,14 +26,10 @@ const db = new sqlite3.Database(dbPath, (err) => {
 // FUNÇÃO AUXILIAR
 // ===============================
 
-// Adiciona uma coluna a uma tabela caso ainda não exista
 function adicionarColuna(tabela, coluna, tipo) {
   db.run(`ALTER TABLE ${tabela} ADD COLUMN ${coluna} ${tipo}`, (err) => {
     if (err && !err.message.includes('duplicate column name')) {
-      console.error(
-        `Erro ao adicionar coluna ${coluna} em ${tabela}:`,
-        err.message
-      );
+      console.error(`Erro ao adicionar coluna ${coluna} em ${tabela}:`, err.message);
     }
   });
 }
@@ -66,15 +54,19 @@ db.serialize(() => {
       password TEXT,
       tipo TEXT,
       confirmado INTEGER DEFAULT 0,
-      token_confirmacao TEXT
+      token_confirmacao TEXT,
+      token_recuperacao TEXT,
+      token_recuperacao_expira INTEGER
     )
   `);
 
-  // Compatibilidade com versões antigas
+  // Compatibilidade com bases de dados antigas
   adicionarColuna('utilizadores', 'numero_aluno', 'TEXT');
   adicionarColuna('utilizadores', 'email', 'TEXT');
   adicionarColuna('utilizadores', 'confirmado', 'INTEGER DEFAULT 0');
   adicionarColuna('utilizadores', 'token_confirmacao', 'TEXT');
+  adicionarColuna('utilizadores', 'token_recuperacao', 'TEXT');
+  adicionarColuna('utilizadores', 'token_recuperacao_expira', 'INTEGER');
 
 
   // ===============================
@@ -117,117 +109,45 @@ db.serialize(() => {
 
 
   // ===============================
-  // CRIAR UTILIZADORES INICIAIS
+  // UTILIZADORES INICIAIS
   // ===============================
 
   async function criarUtilizadoresIniciais() {
-
-    // Password protegida
     const passwordHash = await bcrypt.hash('1234', 10);
 
-    // -------------------------------
-    // ADMIN
-    // -------------------------------
+    db.run(`
+      INSERT OR IGNORE INTO utilizadores
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [1, 'admin', null, null, passwordHash, 'admin', 1, null, null, null]);
 
     db.run(`
       INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      1,
-      'admin',
-      null,
-      null,
-      passwordHash,
-      'admin',
-      1,
-      null
-    ]);
-
-
-    // -------------------------------
-    // FUNCIONÁRIO
-    // -------------------------------
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [2, 'antonieta', null, null, passwordHash, 'funcionario', 1, null, null, null]);
 
     db.run(`
       INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      2,
-      'antonieta',
-      null,
-      null,
-      passwordHash,
-      'funcionario',
-      1,
-      null
-    ]);
-
-
-    // -------------------------------
-    // ALUNO TESTE
-    // -------------------------------
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [3, 'joao', '52393', null, passwordHash, 'aluno', 1, null, null, null]);
 
     db.run(`
       INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      3,
-      'joao',
-      '52393',
-      null,
-      passwordHash,
-      'aluno',
-      1,
-      null
-    ]);
-
-
-    // -------------------------------
-    // OUTRO ALUNO TESTE
-    // -------------------------------
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [5, 'antonieta', '52394', null, passwordHash, 'aluno', 1, null, null, null]);
 
     db.run(`
       INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      5,
-      'antonieta',
-      '52394',
-      null,
-      passwordHash,
-      'aluno',
-      1,
-      null
-    ]);
-
-
-    // -------------------------------
-    // ESTAFETA
-    // -------------------------------
-
-    db.run(`
-      INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      4,
-      'estafeta1',
-      null,
-      null,
-      passwordHash,
-      'estafeta',
-      1,
-      null
-    ]);
+      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [4, 'estafeta1', null, null, passwordHash, 'estafeta', 1, null, null, null]);
 
     console.log('Utilizadores iniciais verificados.');
   }
 
-  // Executa criação dos utilizadores iniciais
   criarUtilizadoresIniciais();
 
 });
