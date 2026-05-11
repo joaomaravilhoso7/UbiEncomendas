@@ -682,7 +682,9 @@ app.get('/api/utilizadores', autenticarToken, apenasAdmin, (req, res) => {
   );
 });
 
-
+app.get('/', (req, res) => {
+  res.redirect('/login.html');
+});
 // ===============================
 // INICIALIZAÇÃO DO SERVIDOR
 // ===============================
