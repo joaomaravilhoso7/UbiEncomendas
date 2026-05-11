@@ -32,6 +32,12 @@ app.use(
   })
 );
 
+// Serve os ficheiros da pasta public
+app.use(express.static('public'));
+
+// Permite receber JSON
+app.use(express.json());
+
 
 // ===============================
 // LIMITADORES
@@ -135,6 +141,15 @@ const transporter = nodemailer.createTransport({
 
 
 // ===============================
+// ROTAS - PÁGINA INICIAL
+// ===============================
+
+app.get('/', (req, res) => {
+  res.redirect('/login.html');
+});
+
+
+// ===============================
 // ROTAS - REGISTO E CONFIRMAÇÃO
 // ===============================
 
@@ -153,8 +168,8 @@ app.post('/api/registar', registoLimiter, async (req, res) => {
 
     db.run(
       `INSERT INTO utilizadores
-      (nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       (nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [nome, numero_aluno, email, passwordHash, 'aluno', 0, tokenConfirmacao],
       async function (err) {
         if (err) {
@@ -199,7 +214,6 @@ app.post('/api/registar', registoLimiter, async (req, res) => {
     });
   }
 });
-
 
 app.get('/confirmar/:token', (req, res) => {
   const { token } = req.params;
@@ -259,7 +273,6 @@ app.post('/api/recuperar-password', recuperarPasswordLimiter, (req, res) => {
         });
       }
 
-      // Por segurança, damos a mesma resposta mesmo que o email não exista.
       if (!utilizador) {
         return res.json({
           mensagem: 'Se existir uma conta com esse email, será enviado um link de recuperação.'
@@ -267,7 +280,7 @@ app.post('/api/recuperar-password', recuperarPasswordLimiter, (req, res) => {
       }
 
       const tokenRecuperacao = crypto.randomBytes(32).toString('hex');
-      const expira = Date.now() + 60 * 60 * 1000; // 1 hora
+      const expira = Date.now() + 60 * 60 * 1000;
 
       db.run(
         `UPDATE utilizadores
@@ -314,7 +327,6 @@ app.post('/api/recuperar-password', recuperarPasswordLimiter, (req, res) => {
     }
   );
 });
-
 
 app.post('/api/nova-password', async (req, res) => {
   const { token, password } = req.body;
@@ -384,7 +396,6 @@ app.get('/api/encomendas', (req, res) => {
   });
 });
 
-
 app.get('/api/encomendas/aluno/:nome', (req, res) => {
   const { nome } = req.params;
 
@@ -397,7 +408,6 @@ app.get('/api/encomendas/aluno/:nome', (req, res) => {
     }
   );
 });
-
 
 app.post('/api/encomendas', async (req, res) => {
   const { descricao, aluno, numero_aluno, tipo_entrega } = req.body;
@@ -428,8 +438,8 @@ app.post('/api/encomendas', async (req, res) => {
 
         db.run(
           `INSERT INTO encomendas
-          (descricao, aluno, numero_aluno, estado, qr, codigo_qr, data_criacao, data_atualizacao, data_rececao, tipo_entrega)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           (descricao, aluno, numero_aluno, estado, qr, codigo_qr, data_criacao, data_atualizacao, data_rececao, tipo_entrega)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             descricao,
             aluno,
@@ -466,7 +476,6 @@ app.post('/api/encomendas', async (req, res) => {
     }
   );
 });
-
 
 app.put('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
@@ -531,7 +540,6 @@ app.put('/api/encomendas/:id', (req, res) => {
     });
   });
 });
-
 
 app.delete('/api/encomendas/:id', (req, res) => {
   const { id } = req.params;
@@ -682,9 +690,7 @@ app.get('/api/utilizadores', autenticarToken, apenasAdmin, (req, res) => {
   );
 });
 
-app.get('/', (req, res) => {
-  res.redirect('/login.html');
-});
+
 // ===============================
 // INICIALIZAÇÃO DO SERVIDOR
 // ===============================
