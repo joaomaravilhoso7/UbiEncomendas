@@ -113,42 +113,71 @@ db.serialize(() => {
   // ===============================
 
   async function criarUtilizadoresIniciais() {
-    const passwordHash = await bcrypt.hash('1234', 10);
+    const contas = [
+      [1, 'admin', null, 'admin', 'ADMIN_PASSWORD'],
+      [2, 'antonieta', null, 'funcionario', 'FUNCIONARIO_PASSWORD'],
+      [3, 'joao', '52393', 'aluno', 'ALUNO_DEMO_PASSWORD'],
+      [5, 'antonieta', '52394', 'aluno', 'ALUNO_DEMO_PASSWORD'],
+      [4, 'estafeta1', null, 'estafeta', 'ESTAFETA_PASSWORD']
+    ];
 
-    db.run(`
-      INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [1, 'admin', null, null, passwordHash, 'admin', 1, null, null, null]);
+    const noRailway = Boolean(process.env.RAILWAY_ENVIRONMENT_ID);
 
-    db.run(`
-      INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [2, 'antonieta', null, null, passwordHash, 'funcionario', 1, null, null, null]);
+    if (noRailway) {
+      for (const variavel of new Set(contas.map(conta => conta[4]))) {
+        const password = process.env[variavel];
+        if (!password || password.trim().length < 12 ||
+            Buffer.byteLength(password, 'utf8') > 72) {
+          throw new Error(`Configura ${variavel} com pelo menos 12 caracteres e até 72 bytes.`);
+        }
+      }
+    }
 
-    db.run(`
-      INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [3, 'joao', '52393', null, passwordHash, 'aluno', 1, null, null, null]);
+    for (const [id, nome, numeroAluno, tipo, variavel] of contas) {
+      const password = process.env[variavel] || '1234';
+      const conta = await new Promise((resolve, reject) => {
+        db.get(
+          `SELECT id, password FROM utilizadores
+           WHERE nome = ? AND tipo = ? AND numero_aluno IS ? AND email IS NULL`,
+          [nome, tipo, numeroAluno],
+          (erro, linha) => erro ? reject(erro) : resolve(linha)
+        );
+      });
 
-    db.run(`
-      INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [5, 'antonieta', '52394', null, passwordHash, 'aluno', 1, null, null, null]);
+      if (conta && (!noRailway || !(await bcrypt.compare('1234', conta.password)))) {
+        continue;
+      }
 
-    db.run(`
-      INSERT OR IGNORE INTO utilizadores
-      (id, nome, numero_aluno, email, password, tipo, confirmado, token_confirmacao, token_recuperacao, token_recuperacao_expira)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [4, 'estafeta1', null, null, passwordHash, 'estafeta', 1, null, null, null]);
+      const hash = await bcrypt.hash(password, 10);
+      await new Promise((resolve, reject) => {
+        const concluir = erro => erro ? reject(erro) : resolve();
+
+        if (conta) {
+          db.run(
+            `UPDATE utilizadores
+             SET password = ?, token_recuperacao = NULL, token_recuperacao_expira = NULL
+             WHERE id = ? AND password = ?`,
+            [hash, conta.id, conta.password],
+            concluir
+          );
+        } else {
+          db.run(
+            `INSERT INTO utilizadores (id, nome, numero_aluno, password, tipo, confirmado)
+             VALUES (?, ?, ?, ?, ?, 1)`,
+            [id, nome, numeroAluno, hash, tipo],
+            concluir
+          );
+        }
+      });
+    }
 
     console.log('Utilizadores iniciais verificados.');
   }
 
-  criarUtilizadoresIniciais();
+  criarUtilizadoresIniciais().catch(erro => {
+    console.error('Falha ao preparar utilizadores iniciais:', erro.message);
+    process.exit(1);
+  });
 
 });
 
