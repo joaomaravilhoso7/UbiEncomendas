@@ -817,3 +817,51 @@ table th {
 section {
   margin-bottom: 50px;
 }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.theme-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-control select {
+  width: auto;
+  margin: 0;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .main-content {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] :is(.topbar, .card, .stat-box, .list li) {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+html[data-theme="dark"] :is(.brand, .welcome, h1, h2, h3, .stat-box p) {
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .main-content :is(input, select) {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #64748b;
+}
+
+html[data-theme="dark"] .main-content input::placeholder {
+  color: #94a3b8;
+}

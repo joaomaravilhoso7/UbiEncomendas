@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt">
 <head>
   <!-- Configuração básica da página -->
@@ -13,9 +13,18 @@
 
   <!-- Biblioteca jsPDF para gerar ficheiros PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="/js/tema.js" defer></script>
 </head>
 
 <body>
+  <label class="theme-control" for="tema" style="padding: 12px 16px;">
+    Tema
+    <select id="tema">
+      <option value="system">Sistema</option>
+      <option value="light">Claro</option>
+      <option value="dark">Escuro</option>
+    </select>
+  </label>
 
   <!-- Layout principal com menu lateral e conteúdo -->
   <div class="layout">

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt">
 <head>
   <!-- Configuração básica da página -->
@@ -10,6 +10,7 @@
 
   <!-- Ficheiro de estilos -->
   <link rel="stylesheet" href="css/style.css">
+  <script src="/js/tema.js" defer></script>
 </head>
 
 <body>
@@ -43,11 +44,20 @@
 
       <!-- Barra superior -->
       <div class="topbar">
-        <div>
-          <div class="brand">UbiEncomendas</div>
-          <p id="boasVindas" class="welcome"></p>
-        </div>
-      </div>
+  <div>
+    <div class="brand">UbiEncomendas</div>
+    <p id="boasVindas" class="welcome"></p>
+  </div>
+
+  <label class="theme-control" for="tema">
+    Tema
+    <select id="tema">
+      <option value="system">Sistema</option>
+      <option value="light">Claro</option>
+      <option value="dark">Escuro</option>
+    </select>
+  </label>
+</div>
 
       <!-- Título principal -->
       <h1>Painel do Administrador</h1>
