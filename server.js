@@ -191,6 +191,11 @@ app.post('/api/registar', registoLimiter, async (req, res) => {
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [nome, numero_aluno, email, passwordHash, 'aluno', 0, tokenConfirmacao],
       async function (err) {
+        if (err?.code === 'SQLITE_CONSTRAINT' &&
+            err.message.includes('idx_utilizadores_email_unico')) {
+          return res.status(409).json({ erro: 'Este email j\u00e1 est\u00e1 registado.' });
+        }
+
         if (err) {
           return res.status(400).json({
             erro: 'Já existe uma conta com esse número de aluno ou email.'

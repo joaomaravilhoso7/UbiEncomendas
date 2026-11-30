@@ -68,6 +68,17 @@ db.serialize(() => {
   adicionarColuna('utilizadores', 'token_recuperacao', 'TEXT');
   adicionarColuna('utilizadores', 'token_recuperacao_expira', 'INTEGER');
 
+  db.run(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_utilizadores_email_unico
+    ON utilizadores (lower(trim(email)))
+    WHERE email IS NOT NULL AND length(trim(email)) > 0
+  `, (erro) => {
+    if (erro) {
+      console.error('Falha ao criar o índice único de email:', erro.message);
+      process.exit(1);
+    }
+  });
+
 
   // ===============================
   // TABELA: ENCOMENDAS
