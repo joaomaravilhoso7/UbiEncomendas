@@ -5,7 +5,6 @@
 const express = require('express');
 const db = require('./database/db');
 const QRCode = require('qrcode');
-const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -131,13 +130,33 @@ function apenasAdmin(req, res, next) {
 // CONFIGURAÇÃO DO EMAIL
 // ===============================
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
+async function enviarEmail({ to, subject, html }) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const sender = process.env.BREVO_SENDER_EMAIL;
+
+  if (!apiKey || !sender) {
+    throw new Error('Configura BREVO_API_KEY e BREVO_SENDER_EMAIL.');
   }
-});
+
+  const resposta = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': apiKey,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      sender: { name: 'UbiEncomendas', email: sender },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html
+    }),
+    signal: AbortSignal.timeout(10000)
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Brevo recusou o envio (HTTP ${resposta.status}).`);
+  }
+}
 
 
 // ===============================
@@ -182,8 +201,7 @@ app.post('/api/registar', registoLimiter, async (req, res) => {
         const linkConfirmacao = `${baseUrl}/confirmar/${tokenConfirmacao}`;
 
         try {
-          await transporter.sendMail({
-            from: `"UbiEncomendas" <${process.env.EMAIL_USER}>`,
+          await enviarEmail({
             to: email,
             subject: 'Confirmação da conta UbiEncomendas',
             html: `
@@ -298,8 +316,7 @@ app.post('/api/recuperar-password', recuperarPasswordLimiter, (req, res) => {
           const link = `${baseUrl}/nova-password.html?token=${tokenRecuperacao}`;
 
           try {
-            await transporter.sendMail({
-              from: `"UbiEncomendas" <${process.env.EMAIL_USER}>`,
+            await enviarEmail({
               to: email,
               subject: 'Recuperação de password - UbiEncomendas',
               html: `
